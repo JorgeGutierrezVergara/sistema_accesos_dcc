@@ -1,0 +1,24 @@
+{
+    "dependencies": {
+      "bootstrap": "^5.3.3",
+      "bootstrap-icons": "^1.11.3",
+      "bootstrap-select": "^1.13.18",
+      "bootstrap-table": "^1.23.5",
+      "chart.js": "^4.4.7",
+      "htmx.org": "^2.0.3",
+      "jquery": "^3.7.1"
+    },
+    "devDependencies": {
+      "sass": "^1.82.0"
+    },
+    "name": "servicios",
+    "version": "1.0.0",
+    "main": "",
+    "scripts": {
+      "sass-dev": "sass --watch --update --style=expanded scss/:../_staticfiles/css",
+      "sass-prod": "sass --no-source-map --style=compressed scss/:../_staticfiles/css"
+    },
+    "author": "Área de Desarrollo de Software",
+    "license": "UNLICENSED",
+    "description": ""
+  }

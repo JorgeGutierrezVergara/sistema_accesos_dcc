@@ -1,0 +1,23 @@
+[
+{
+  "model": "users.customuser",
+  "pk": 2,
+  "fields": {
+    "password": "",
+    "last_login": "2025-04-09T18:26:49.861Z",
+    "is_superuser": true,
+    "username": "15370707",
+    "first_name": "Luis",
+    "last_name": "Herrera Gárnica",
+    "email": "luis.herrera.g@uchile.cl",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-09T18:08:07.733Z",
+    "url_foto": "http://servicios.dcc.uchile.cl/media/personas/foto_6294cec4fb6a91ac3056baa8c1711035f1557cf3.jpeg",
+    "alias": "Luis Herrera G.",
+    "data": {},
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]

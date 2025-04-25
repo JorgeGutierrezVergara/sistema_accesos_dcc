@@ -1,0 +1,16 @@
+__pycache__
+.docker/data
+
+app/sso
+app/common
+app/users
+app/util
+
+node_modules
+venv
+db.sqlite3
+.mypy_cache
+
+.venv
+
+.DS_Store

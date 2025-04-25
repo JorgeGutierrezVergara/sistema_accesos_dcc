@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block content %}
+
+    <div class="page-header"></div>
+    <ul>
+        <li>Fecha límite de Entrega: {{ fecha_limite_entrega.get_valor|naturaltime }}</li>
+        <li>Fecha límite de Propuesta: {{ fecha_limite_revision.get_valor|naturaltime }}</li>
+    </ul>
+    <a class="btn btn-sm btn-primary" href="{% url 'demo:configuracion' %}">Modificar Parámetros</a>
+{% endblock content %}
+
+{% block scripts %}<script>console.log("Bloque de código JS en la página de demo.");</script>{% endblock %}

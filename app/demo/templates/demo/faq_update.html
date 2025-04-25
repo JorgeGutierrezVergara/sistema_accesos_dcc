@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+
+    <div class="page-header">
+        <div class="page-header-column">{% include 'ui/header.html' with h=1 texto=active icono=iconos.faq %}</div>
+        {% url 'demo:faq' as cancelar_url %}
+        {% include 'ui/crud_buttons.html' with texto=True margin=True back=cancelar_url %}
+    </div>
+    {% include 'ui/object_form.html' with guardar=True cancel_url=cancelar_url %}
+{% endblock content %}

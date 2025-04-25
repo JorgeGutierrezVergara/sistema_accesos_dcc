@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <div class="mb-3 pb-3 border-bottom border-1 d-lg-flex justify-content-lg-between">
+        <div class="mb-3 mb-lg-0">{% include 'ui/header.html' with h=1 texto=active icono=iconos.faq %}</div>
+        {% if user.is_authenticated %}
+            {% url 'demo:faq_update' as upd_url %}
+            {% include 'ui/crud_buttons.html' with texto=True margin=True update=upd_url %}
+        {% endif %}
+    </div>
+    <div class="texto">{{ faq.texto|safe }}</div>
+{% endblock %}
+
+{% block scripts %}<script>console.log("Bloque de código JS en la página de faq.");</script>{% endblock %}

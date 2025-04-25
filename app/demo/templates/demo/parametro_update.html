@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+    {% if fecha_limite_propuesta|date > fecha_limite_informe|date %}
+        <div class="alerta-responsive">
+            <p>
+                <i class="{{ iconos.warning }} text-warning pe-2"></i>Importante
+            </p>
+            <p>La Fecha límite de entrega del Informe no debería ser menor a la Fecha límite de entrega de la Propuesta.</p>
+        </div>
+    {% endif %}
+    <form id="configuracion"
+          action="{% url 'demo:configuracion' %}"
+          method="post">
+        {% csrf_token %}
+        {{ formset.management_form|crispy }}
+        {% for form in formset %}{{ form|crispy }}{% endfor %}
+        {% url 'demo:index' as cancelar_url %}
+        <a href="{{ cancelar_url }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </form>
+{% endblock content %}
