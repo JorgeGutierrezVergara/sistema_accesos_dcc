@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Group
-from users.models import CustomUser as User
-
 from django.db import models
+
+from users.models import CustomUser as User
 
 
 class Zona(models.Model):

@@ -1,0 +1,524 @@
+# # accesos/views.py
+
+# from datetime import datetime
+
+# from django.conf import settings
+# from django.contrib.auth.decorators import login_required
+# from django.db import IntegrityError, transaction
+# from django.http import HttpResponseRedirect
+# from django.shortcuts import render
+# from django.template.defaultfilters import slugify
+# from rest_framework import mixins, viewsets
+
+# from core.utils import update_api
+
+# from .forms import PersonForm
+# from .models import Acceso, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zona
+# from .serializers import AccessSerializer, GroupSerializer
+
+
+# class AccessViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+#     queryset = Acceso.objects.all()
+#     serializer_class = AccessSerializer
+#     lookup_field = "access_code"
+
+
+# class GroupViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+#     queryset = Group.objects.all()
+#     serializer_class = GroupSerializer
+
+
+# @login_required
+# def index(request):
+#     if request.method == "POST":
+#         # Recibir la request al hacer click en el botón de update
+#         data = request.POST
+#         print("data: ", data)
+#         if data.update:
+#             update_api()
+#             return HttpResponseRedirect("/")
+#     format = "%d/%m/%Y %H:%M:%S"
+#     now = datetime.now().strftime(format)
+#     last_log = LogUpdate.objects.all().last()
+
+#     if last_log:
+#         last_log_date = last_log.day + " " + last_log.hour
+#         delta_date = datetime.strptime(now, format) - datetime.strptime(last_log_date, format)
+#         if delta_date.days > 3:
+#             last_upd = str(delta_date.days) + " días."
+
+#         else:
+#             last_upd = str(delta_date.days * 24 + int(delta_date.seconds / (60 * 60))) + " hora(s)."
+
+#     else:
+#         last_upd = -1
+#     dicc = {"usuario": "Juanito Perez", "tiempo": last_upd}
+
+#     return render(request, "home.html", dicc)
+
+
+# @login_required
+# def admin_person(request, error=""):
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+
+#         for _id in data.getlist("check_person"):
+#             Person.objects.get(id=_id).delete()
+
+#         return HttpResponseRedirect("/persons")
+
+#     if request.method == "GET":
+#         data = request.GET
+#         search = request.GET.get("search", "")
+
+#         if search:
+#             persons_name = Person.objects.filter(slug_name__icontains=slugify(search))
+#             persons_rut = Person.objects.filter(RUT__iexact=search.replace(".", "").replace("-", ""))
+#             persons = persons_name | persons_rut
+
+#             try:
+#                 token = TokenID.objects.get(RFIDCode=search)
+#                 token_person = token.RUT
+#                 persons = persons | Person.objects.filter(RUT=token_person.RUT)
+#             except TokenID.DoesNotExist:
+#                 pass
+
+#         else:
+#             persons = Person.objects.all()
+
+#         pag = int(request.GET.get("page", 1))
+
+#         person_count = persons.count()
+
+#         # calculamos el total de paginas posible con los datos
+#         total_pages = max(
+#             1,
+#             (person_count // settings.AMOUNT_ROWS) + 1 if person_count % settings.AMOUNT_ROWS > 0 else person_count // settings.AMOUNT_ROWS,
+#         )
+
+#         print("total pages: ", total_pages)
+#         # verifico que la pagina este en el rango y sino, redifino la variable
+#         if pag < 1:  # si la pagina solicitada es menor que 0, pag es igual a 1
+#             pag = 1
+#         elif pag > total_pages:  # si la pagina solicitada es mayor al total de paginas,pag es igual a la ultima pagina
+#             pag = total_pages
+
+#         # selecciona los registros que iran en la tabla
+#         print("pag: ", pag)
+#         test_data = persons[settings.AMOUNT_ROWS * (pag - 1) : settings.AMOUNT_ROWS * pag]
+
+#         paginamiento = {"actual": pag, "total_pages": total_pages}
+#         dicc = {"test_data": test_data, "paginamiento": paginamiento, "error": error, "search": search}
+#         return render(request, "admin_person.html", dicc)
+
+
+# @login_required
+# def edit_person(request, id):
+#     person = Person.objects.filter(id=id)
+#     if request.method == "POST":
+#         data = request.POST
+#         PersonForm(data)
+#         try:
+#             with transaction.atomic():
+#                 if name := data.get("nombre_completo"):
+#                     person.update(name=name)
+#                     person.update(slug_name=slugify(name))
+
+#                 if rut := data.get("rut"):
+#                     rut = rut.replace(".", "").replace("-", "")
+#                     person.update(RUT=rut.upper())
+
+#                 email = data.get("email")
+#                 if email or email == "":
+#                     person.update(email=email)
+
+#                 for _id in data.getlist("deleted_tokens"):
+#                     token = TokenID.objects.get(id=_id)
+#                     token.delete()
+
+#                 for token in data.getlist("tokens"):
+#                     token_array = token.split("-")
+#                     new_token = TokenID(RUT=person[0], RFIDCode=token_array[0], is_token_enabled=token_array[1] == "true")
+#                     new_token.save(force_insert=True)
+
+#                 for _id in data.getlist("habilitar"):
+#                     token = TokenID.objects.filter(id=_id)
+#                     token.update(is_token_enabled=True)
+
+#                 for _id in data.getlist("deshabilitar"):
+#                     token = TokenID.objects.filter(id=_id)
+#                     token.update(is_token_enabled=False)
+
+#                 for group_id in data.getlist("groups"):
+#                     group = Group.objects.get(id=group_id)
+#                     person[0].groups.add(group)
+
+#                 for group_id in data.getlist("deleted_groups"):
+#                     group = Group.objects.get(id=group_id)
+#                     person[0].groups.remove(group)
+
+#                 for zone_id in data.getlist("zones"):
+#                     new_group = Group.objects.get_or_create(
+#                         name=f"Grupo usuario {person[0].id}", description="Grupo personal", is_personal=True
+#                     )[0]
+#                     zone = Zona.objects.get(id=zone_id)
+#                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=new_group, is_active=True)
+#                     person[0].groups.add(new_group)
+
+#                 for zone_id in data.getlist("deleted_zones"):
+#                     group = Group.objects.get(name=f"Grupo usuario {person[0].id}")
+#                     group_zone = GroupHasAccessToZone.objects.get(zone=zone_id, group=group)
+#                     group_zone.delete()
+
+#                 return HttpResponseRedirect("/persons")
+#         except IntegrityError as e:
+#             # TODO: manage error
+#             print(f"{e=}")
+#             return HttpResponseRedirect("/persons")
+
+#     tokens = TokenID.objects.filter(RUT=person[0])
+#     groups = groups = Group.objects.filter(is_personal=False)
+#     zones = Zona.objects.all()
+
+#     dicc = {"person": person[0], "tokens": tokens, "groups": groups, "zones": zones}
+#     return render(request, "edit_person.html", dicc)
+
+
+# @login_required
+# def create_person(request):
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 person = Person.objects.create(
+#                     name=data.get("nombre_completo"),
+#                     RUT=data.get("rut").replace(".", "").replace("-", "").upper(),
+#                     email=data.get("email"),
+#                     is_student=0,
+#                 )
+#                 for token in data.getlist("tokens"):
+#                     token_array = token.split("-")
+#                     new_token = TokenID(RUT=person, RFIDCode=token_array[0], is_token_enabled=token_array[1] == "true")
+#                     new_token.save(force_insert=True)
+#                 for group_id in data.getlist("groups"):
+#                     group = Group.objects.get(id=group_id)
+#                     person.groups.add(group)
+
+#                 for zone_id in data.getlist("zones"):
+#                     new_group = Group.objects.get_or_create(
+#                         name=f"Grupo usuario {person.id}",
+#                         description="Grupo personal",
+#                         is_personal=True,
+#                     )[0]
+#                     zone = Zona.objects.get(id=zone_id)
+#                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=new_group, is_active=True)
+#                     person.groups.add(new_group)
+#                 return HttpResponseRedirect("/persons")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     groups = Group.objects.filter(is_personal=False)
+#     zones = Zona.objects.all()
+#     return render(request, "create_person.html", {"groups": groups, "zones": zones})
+
+
+# @login_required
+# def admin_group(request):
+#     pag = int(request.GET.get("page", 1))
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+
+#         for _id in data.getlist("check_group"):
+#             Group.objects.get(id=_id).delete()
+
+#         return HttpResponseRedirect("/groups")
+
+#     if request.method == "GET":
+#         data = request.GET
+#         search = request.GET.get("search", "")
+#         if search:
+#             groups = Group.objects.filter(is_personal=False, slug_name__icontains=slugify(search))
+#         else:
+#             groups = Group.objects.filter(is_personal=False)
+
+#         group_count = groups.count()
+#         total_pages = max(
+#             1, (group_count // settings.AMOUNT_ROWS) + 1 if group_count % settings.AMOUNT_ROWS > 0 else group_count // settings.AMOUNT_ROWS
+#         )
+
+#         # verifico que la pagina este en el rango y sino, redifino la variable
+#         if pag < 1:  # si la pagina solicitada es menor que 0, pag es igual a 1
+#             pag = 1
+#         elif pag > total_pages:  # si la pagina solicitada es mayor al total de paginas,pag es igual a la ultima pagina
+#             pag = total_pages
+
+#         # selecciona los registros que iran en la tabla
+#         groups_data = groups[settings.AMOUNT_ROWS * (pag - 1) : settings.AMOUNT_ROWS * pag]
+
+#         paginamiento = {"actual": pag, "total_pages": total_pages}
+#         dicc = {"groups": groups_data, "paginamiento": paginamiento, "search": search}
+#         return render(request, "admin_group.html", dicc)
+
+
+# @login_required
+# def edit_group(request, id):
+#     group = Group.objects.filter(id=id)[0]
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 if name := data.get("group_name"):
+#                     group.nombre = name
+#                     group.slug_name = slugify(name)
+
+#                 group.descripcion = data.get("description")
+
+#                 if date := data.get("expiration_date"):
+#                     group.expiration_date = date
+#                 else:
+#                     group.expiration_date = None
+
+#                 group.save()
+
+#                 if added_persons := data.get("persons"):
+#                     for _id in added_persons.split(","):
+#                         person = Person.objects.get(id=_id)
+#                         group.person_set.add(person)
+
+#                 if deleted_persons := data.get("deleted_persons"):
+#                     for _id in deleted_persons.split(","):
+#                         person = Person.objects.get(id=_id)
+#                         group.person_set.remove(person)
+
+#                 for _id in data.getlist("zones"):
+#                     zone = Zona.objects.get(id=_id)
+#                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, is_active=True)
+
+#                 for _id in data.getlist("deleted_zones"):
+#                     group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
+#                     group_zone.delete()
+
+#                 return HttpResponseRedirect("/groups")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     persons = Person.objects.order_by("name").all()
+#     zones = Zona.objects.all()
+#     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
+#     return render(request, "edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
+
+
+# @login_required
+# def create_group(request):
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 group = Group.objects.create(
+#                     name=data.get("nombre_grupo"),
+#                     description=data.get("descripcion"),
+#                     expiration_date=data.get("expiration_date") if data.get("expiration_date") else None,
+#                 )
+
+#                 for zone_id in data.getlist("zones"):
+#                     zone = Zona.objects.get(id=zone_id)
+#                     GroupHasAccessToZone.objects.create(zone=zone, group=group, is_active=True)
+#                     group.zones.add(zone)
+
+#                 for person_id in data.getlist("persons"):
+#                     person = Person.objects.get(id=person_id)
+#                     person.groups.add(group)
+
+#             return HttpResponseRedirect("/groups")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     persons = Person.objects.order_by("name").all()
+#     zones = Zona.objects.all()
+
+#     return render(request, "create_group.html", {"persons": persons, "zones": zones})
+
+
+# @login_required
+# def admin_zone(request):
+#     pag = int(request.GET.get("page", 1))
+
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+
+#         for _id in data.getlist("check_zone"):
+#             Zona.objects.get(id=_id).delete()
+
+#         return HttpResponseRedirect("/zones")
+
+#     if request.method == "GET":
+#         data = request.GET
+#         search = request.GET.get("search", "")
+#         if search:
+#             zones = Zona.objects.filter(slug_name__icontains=slugify(search))
+#         else:
+#             zones = Zona.objects.all()
+#         zone_count = zones.count()
+#         total_pages = max(
+#             1, (zone_count // settings.AMOUNT_ROWS) + 1 if zone_count % settings.AMOUNT_ROWS > 0 else zone_count // settings.AMOUNT_ROWS
+#         )
+
+#         # verifico que la pagina este en el rango y sino, redifino la variable
+#         if pag < 1:  # si la pagina solicitada es menor que 0, pag es igual a 1
+#             pag = 1
+#         elif pag > total_pages:  # si la pagina solicitada es mayor al total de paginas,pag es igual a la ultima pagina
+#             pag = total_pages
+
+#         # selecciona los registros que iran en la tabla
+#         zone_data = zones[settings.AMOUNT_ROWS * (pag - 1) : settings.AMOUNT_ROWS * pag]
+
+#         paginamiento = {"actual": pag, "total_pages": total_pages}
+#         dicc = {"zones": zone_data, "paginamiento": paginamiento, "search": search}
+#         return render(request, "admin_zone.html", dicc)
+
+
+# @login_required
+# def edit_zone(request, id):
+#     zone = Zona.objects.filter(id=id)
+#     if request.method == "POST":
+#         data = request.POST
+#         print(data)
+#         try:
+#             with transaction.atomic():
+#                 if name := data.get("zone_name"):
+#                     zone.update(name=name)
+#                     zone.update(slug_name=slugify(name))
+
+#                 zone.update(description=data.get("description"))
+
+#                 for _id in data.getlist("accesses"):
+#                     access = Acceso.objects.get(id=_id)
+#                     zone[0].access_set.add(access)
+
+#                 for _id in data.getlist("deleted_accesses"):
+#                     access = Acceso.objects.get(id=_id)
+#                     zone[0].access_set.remove(access)
+
+#                 return HttpResponseRedirect("/zones")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     accesses = Acceso.objects.all()
+#     dicc = {"zone": zone[0], "accesses": accesses}
+#     return render(request, "edit_zone.html", dicc)
+
+
+# @login_required
+# def create_zone(request):
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 zone = Zona.objects.create(name=data.get("nombre_zona"), description=data.get("descripcion"))
+
+#                 for access_id in data.getlist("accesses"):
+#                     access = Acceso.objects.get(id=access_id)
+#                     access.zone = zone
+#                     access.save()
+
+#             return HttpResponseRedirect("/zones")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     accesses = Acceso.objects.all()
+#     return render(request, "create_zone.html", {"accesses": accesses})
+
+
+# @login_required
+# def admin_access(request):
+#     pag = int(request.GET.get("page", 1))
+
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+
+#         for _id in data.getlist("check_access"):
+#             Acceso.objects.get(id=_id).delete()
+
+#         return HttpResponseRedirect("/access")
+
+#     if request.method == "GET":
+#         data = request.GET
+#         search = request.GET.get("search", "")
+#         if search:
+#             access_name = Acceso.objects.filter(slug_name__icontains=slugify(search))
+
+#             if search.lower() == "no designada":
+#                 access_zone = Acceso.objects.filter(zone__isnull=True)
+#             else:
+#                 zones_name = Zona.objects.filter(slug_name__icontains=slugify(search)).values_list("id", flat=True)
+#                 access_zone = Acceso.objects.filter(zone__in=zones_name)
+
+#             accesses = access_name | access_zone
+
+#         else:
+#             accesses = Acceso.objects.all()
+
+#         access_count = accesses.count()
+#         total_pages = max(
+#             1,
+#             (access_count // settings.AMOUNT_ROWS) + 1 if access_count % settings.AMOUNT_ROWS > 0 else access_count // settings.AMOUNT_ROWS,
+#         )
+
+#         # verifico que la pagina este en el rango y sino, redifino la variable
+#         if pag < 1:  # si la pagina solicitada es menor que 0, pag es igual a 1
+#             pag = 1
+#         elif pag > total_pages:  # si la pagina solicitada es mayor al total de paginas,pag es igual a la ultima pagina
+#             pag = total_pages
+
+#         # selecciona los registros que iran en la tabla
+#         access_data = accesses[settings.AMOUNT_ROWS * (pag - 1) : settings.AMOUNT_ROWS * pag]
+
+#         paginamiento = {"actual": pag, "total_pages": total_pages}
+#         dicc = {"accesses": access_data, "paginamiento": paginamiento, "search": search}
+#         return render(request, "admin_access.html", dicc)
+
+
+# @login_required
+# def edit_access(request, id):
+#     access = Acceso.objects.filter(id=id)
+#     if request.method == "POST":
+#         data = request.POST
+#         try:
+#             with transaction.atomic():
+#                 if data.get("nombre"):
+#                     access.update(name=data.get("nombre"))
+#                     access.update(slug_name=slugify(data.get("nombre")))
+
+#                 access.update(description=data.get("descripcion"))
+
+#                 if data.get("access_code"):
+#                     access.update(access_code=data.get("access_code"))
+
+#                 return HttpResponseRedirect("/access")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     dicc = {"access": access[0]}
+#     return render(request, "edit_access.html", dicc)
+
+
+# @login_required
+# def create_access(request):
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 Acceso.objects.create(name=data.get("nombre"), description=data.get("descripcion"), access_code=data.get("access_code"))
+#             return HttpResponseRedirect("/access")
+#         except IntegrityError as e:
+#             print(repr(e))
+#     return render(request, "create_access.html")
