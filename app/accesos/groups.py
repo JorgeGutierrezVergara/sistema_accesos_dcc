@@ -1,0 +1,6 @@
+ACADEMICOS = "🤖 Académicos"
+ESTUDIANTES_DOCTORADO = "🤖 Estudiantes Doctorado"
+ESTUDIANTES_MAGISTER = "🤖 Estudiantes Magíster"
+ESTUDIANTES_INGENIERIA = "🤖 Estudiantes Ingeniería"
+ESTUDIANTES_MTI = "🤖 Estudiantes MTI"
+ESTUDIANTES_EC = "🤖 Estudiantes Educación Continua"

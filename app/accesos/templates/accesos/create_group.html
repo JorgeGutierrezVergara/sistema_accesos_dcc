@@ -1,0 +1,387 @@
+{% extends 'main_layout.html' %}
+
+{% block title %}
+
+    <title>Crear Grupo</title>
+{% endblock title %}
+
+{% block content %}
+
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Crear Grupo</h1>
+            <fieldset class="border p-5">
+                <form name="create_group_form"
+                      action=""
+                      method="post"
+                      onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <h2>Administrar información</h2>
+                    <div class="input-group">
+                        <div class="row">
+                            <div class="form-group col-6">
+                                <label for="nombre_grupo">
+                                    Nombre Grupo <span style="color: red;">*</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control"
+                                       name="nombre_grupo"
+                                       id="nombre_grupo"
+                                       value=""
+                                       required />
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="descripcion">Descripción</label>
+                                <input type="text"
+                                       class="form-control"
+                                       name="descripcion"
+                                       id="descripcion"
+                                       value="" />
+                            </div>
+                            <div class="form-group col-6">
+                                <label for="expiration_date">Fecha de expiración</label>
+                                <input class="form-control"
+                                       type="date"
+                                       id="expiration_date"
+                                       name="expiration_date"
+                                       value="{{ expiration_date }}" />
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="solid my-4" />
+                    <h2>Administrar Personas</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_persons"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_person"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success" role = "button">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Añadir Persona</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_person" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal_persons">
+              Añadir Persona
+                            </button> {% endcomment %}
+                            <div style="display:inline-block"
+                                 id="btn_delete_person"
+                                 onClick="deletePerson()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger" role = "button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_delete_person" class="btn btn-danger" onClick="deletePerson()">
+                  Eliminar Seleccionados
+                            </button> {% endcomment %}
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_persons">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nombre</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_persons"
+                                           onClick="select_all_persons(this)">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_persons">
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <h2>Administrar Zonas</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_zones"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_zone"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success" role = "button">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Añadir Zona</label>
+                            </div>
+                            <div style="display:inline-block"
+                                 id="btn_delete_zone"
+                                 onClick="deleteZone()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger" role = "button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_zones">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Descripción</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_zones"
+                                           onClick="select_all_zones(this)">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_zone">
+                            {% for group in groups %}
+                                {% for zone in group.zones.all %}
+                                    <tr class="group_{{ group.id }}" hidden>
+                                        <td>
+                                            <a href="{% url 'accesos:edit_zone' id=zone.id %}">{{ zone.nombre }}</a>
+                                        </td>
+                                        <td>{{ group.nombre }}</td>
+                                        <td class="text-center">
+                                            <input class="form-check-input"
+                                                   {% if zone.otorgado != "Manual" %}disabled{% endif %}
+                                                   type="checkbox"
+                                                   name="check_zone{% if zone.otorgado != "Manual" %}_disabled{% endif %}"
+                                                   value="1"
+                                                   id="check_zone_{{ forloop.counter }}">
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <div class="btn-group">
+                        <div>
+                            <button type="submit" id="btn_save" class="btn btn-success">Guardar Cambios</button>
+                        </div>
+                        <div class="mx-3">
+                            <button onclick="location.href='{% url 'accesos:admin_group' %}'"
+                                    type="button"
+                                    id="btn_descarar"
+                                    class="btn btn-danger">Descartar Cambios</button>
+                        </div>
+                    </div>
+                    <div id="hiddenform" hidden></div>
+                </form>
+            </fieldset>
+            <div class="modal" id="modal_persons">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar Persona</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione la persona que desea agregar</p>
+                            <select class="form-select" id="select_person" name="select_person">
+                                <option value="">Seleccione una opción</option>
+                                {% for person in persons %}<option value="{{ person.id }}">{{ person.nombre }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onClick="add_person()"
+                                    data-bs-dismiss="modal">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="modal_zones">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar Zona</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione la zona que desea agregar</p>
+                            <select class="form-select" name="select_zone" id="select_zone">
+                                <option value="" selected>Seleccione una opción</option>
+                                {% for zone in zones %}<option value="{{ zone.id }}">{{ zone.nombre }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    data-bs-dismiss="modal"
+                                    onclick="add_zone()">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+  function select_all_persons(source) {
+    checkboxes = document.getElementsByName('check_person');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+      checkboxes[i].checked = source.checked;
+    }   
+  }
+  function select_all_zones(source) {
+    checkboxes = document.getElementsByName('check_zone');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+      checkboxes[i].checked = source.checked;
+    }   
+  }
+
+  function add_person() {
+    select_person = document.getElementById("select_person");
+    /* Para obtener el valor */
+    id_person= select_person.value;
+    if (!id_person) {
+      return;
+    }
+    //alert(id_group)
+    /* Para obtener el texto */
+    const existingToken = document.getElementById(`check-person-${id_person}`);
+    if (existingToken) {
+      console.log("person already assigned");
+      return;
+    }
+    selected_person = select_person.options[select_person.selectedIndex].text;
+      
+    tbody_person = document.getElementById("tbody_persons");
+    new_row = document.createElement("tr");
+    new_id = tbody_person.rows.length + 1;
+    new_row.id = `check-person-${id_person}`
+    new_row.innerHTML =
+          `<td>
+            <a href="../persons/${id_person}">${selected_person}</a>
+            </td>
+            <td class="text-center">
+              <input class="form-check-input" type="checkbox" name="check_person" value="${id_person}">
+            </td>`;
+    tbody_person.appendChild(new_row);
+    document.getElementById("select_person").value=""
+
+    const hiddenForm = document.getElementById('hiddenform');
+    const newPersonDiv = document.createElement('div');
+    const hiddenPersonInput = `<input type="text" id="person-${id_person}" name="persons" value="${id_person}">`;
+    newPersonDiv.innerHTML = hiddenPersonInput;
+    hiddenForm.appendChild(newPersonDiv);
+  }
+  
+  function deletePerson() {
+    const check = Array.from(document.getElementsByName('check_person'))
+    const id_list = check.filter(c => c.checked == true).map(input => input.value);
+    console.log(id_list);
+    
+    id_list.map((id) => {
+      const element = document.getElementById(`person-${id}`);
+      const check = document.getElementById(`check-person-${id}`)
+      element.remove();
+      check.remove()
+    })
+  }
+
+  function add_zone(){
+    select_zone = document.getElementById("select_zone");
+    /* Para obtener el valor */
+    id_zone = select_zone.value;
+    if (!id_zone) {
+      return;
+    }
+    //alert(id_group)
+    const existingToken = document.getElementById(`check-zone-${id_zone}`);
+    if (existingToken) {
+      console.log("Zona already assigned");
+      return;
+    }
+    selected_zone = select_zone.options[select_zone.selectedIndex].text;
+
+    tbody_zone = document.getElementById("tbody_zone");
+    new_row = document.createElement("tr");
+    new_id = tbody_zone.rows.length + 1;
+    new_row.id = `check-zone-${id_zone}`;
+    new_row.innerHTML =
+          `<td>
+            <a href="../zones/${id_zone}">${selected_zone}</a>
+          </td>
+          <td>Manual</td>
+          <td class="text-center">
+            <input class="form-check-input"  type="checkbox" name="check_zone" value="${id_zone}">
+          </td>`;
+    tbody_zone.appendChild(new_row);
+    document.getElementById("select_zone").value=""
+
+    const hiddenForm = document.getElementById('hiddenform');
+    const newZoneDiv = document.createElement('div');
+    const hiddenZoneInput = `<input type="text" id="zone-${id_zone}" name="zones" value="${id_zone}">`;
+    newZoneDiv.innerHTML = hiddenZoneInput;
+    hiddenForm.appendChild(newZoneDiv);
+  }
+
+  function deleteZone() {
+    const check = Array.from(document.getElementsByName('check_zone'))
+    const id_list = check.filter(c => c.checked == true).map(input => input.value);
+    console.log(id_list);
+    
+    id_list.map((id) => {
+      const element = document.getElementById(`zone-${id}`);
+      const check = document.getElementById(`check-zone-${id}`)
+      element.remove();
+      check.remove()
+    })
+  }
+
+
+  function addHover(id){
+    const button = document.getElementById(id);
+    button.addEventListener("mouseenter",(e)=>{
+      e.preventDefault();
+      let children = button.children;
+      for(let i = 0;i<button.childElementCount;i++){
+        children[i].ariaPressed = true;
+        children[i].classList.add("active");
+      }
+    });
+    button.addEventListener("mouseleave",(e)=>{
+      e.preventDefault();
+      let children = button.children;
+      for(let i = 0;i<button.childElementCount;i++){
+        children[i].ariaPressed = false;
+        children[i].classList.remove("active");
+      }
+    });
+  }
+  
+  let hoverableButtonIds = ["btn_person","btn_delete_person", "btn_zone", "btn_delete_zone"]
+  
+  for(let i = 0 ; i < hoverableButtonIds.length ; i++){
+    addHover(hoverableButtonIds[i]);
+  }
+
+  function validateForm() {
+    let f = document.forms["create_group_form"];
+    let nombre_grupo = f["nombre_grupo"].value;
+    let descripcion = f["descripcion"].value;
+    if (nombre_grupo == "") {
+      alert("Campo 'Nombre Grupo' es obligatorio.");
+      return false;
+    }
+    return true;
+  }
+
+  $(document).ready(function () {
+    $('#select_person').selectize({
+        sortField: 'text'
+    });
+  });
+    </script>
+{% endblock content %}

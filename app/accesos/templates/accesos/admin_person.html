@@ -1,0 +1,137 @@
+{% extends 'main_layout.html' %}
+
+{% block title %}
+
+    <title>Administrar Personas</title>
+{% endblock title %}
+
+{% block content %}
+
+    {% load static %}
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Administrar Personas</h1>
+            {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+            <fieldset class="border p-5">
+                <form id="searchForm" method="get" action="">
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control"
+                               id="search"
+                               name="search"
+                               {% if search %} value = "{{ search }}" {% else %} placeholder="Ingrese un término de búsqueda (ej: nombre, rut, rfid codigo)" {% endif %} />
+                        <button type="submit" class="btn btn-success" form="searchForm">Buscar</button>
+                    </div>
+                </form>
+                <div class="button-group">
+                    <button type="button"
+                            id="btn_group"
+                            class="btn btn-success my-4"
+                            onClick="location.href='{% url 'accesos:create_person' %}'">Añadir Persona</button>
+                    <button type="button"
+                            id="btn_group"
+                            class="btn btn-danger my-4"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal_tokens">Borrar Seleccionados</button>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">RUT</th>
+                            <th scope="col">Fuente</th>
+                            <th class="text-center" scope="col">
+                                Seleccionar
+                                <input class="form-check-input mx-1"
+                                       type="checkbox"
+                                       value=""
+                                       id="check_todos"
+                                       onClick="select_all(this)" />
+                            </th>
+                        </tr>
+                    </thead>
+                    <form id="selectForm" method="post" action="">
+                        {% csrf_token %}
+                        <tbody>
+                            {% for p in test_data %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'accesos:edit_person' id=p.id %}">{{ p.nombre }}</a>
+                                    </td>
+                                    <td>
+                                        <a class="formattable-rut"
+                                           href="{% url 'accesos:edit_person' id=p.id %}">{{ p.RUT }}</a>
+                                    </td>
+                                    {% if p.is_local %}
+                                        <td>Local</td>
+                                    {% else %}
+                                        <td>
+                                            <img src="{% static "logo_ucampus.png" %}" width="24px" />
+                                        </td>
+                                    {% endif %}
+                                    <td class="text-center">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               value="{{ p.id }}"
+                                               name="check_person"
+                                               id="check_{{ p.id }}" />
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </form>
+                </table>
+                {% include 'components/pagination.html' with route_name="accesos:admin_person" search=search %}
+            </fieldset>
+        </div>
+        <div class="modal" id="modal_tokens">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Confirmación</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">¿Está seguro de que desea eliminar la(s) persona(s) seleccionada(s)?</div>
+                    <div class="modal-footer">
+                        <button type="submit"
+                                class="btn btn-success"
+                                data-bs-dismiss="modal"
+                                onclick=""
+                                form="selectForm">Aceptar</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+  function select_all(source) {
+    checkboxes = document.getElementsByName("check_person");
+    for (var i = 0, n = checkboxes.length; i < n; i++) {
+      checkboxes[i].checked = source.checked;
+    }
+  }
+  function mask(value, pattern) {
+    let i = 0;
+    const replaceableCount = (pattern.match(/#/g) || []).length;
+    if (replaceableCount > value.length) {
+      pattern = pattern.slice(0, replaceableCount - 1);
+    }
+    return pattern.replace(/#/g, () => value[i++]);
+  }
+
+  function verboseRut(rut) {
+    const pattern = rut.length === 9 ? '##.###.###-#' : '#.###.###-#';
+    return mask(rut, pattern);
+  }
+
+  function formatRUT() {
+    const input = Array.from(document.querySelectorAll('.formattable-rut'))
+    input.map((rut) => {
+      rut.innerHTML = verboseRut(rut.innerHTML)
+    })
+  }
+  
+  formatRUT();
+    </script>
+{% endblock content %}
