@@ -1,12 +1,12 @@
 # makefile
 
 build:
-	docker compose --file dc-produccion.yml --project-name apps-dcc-template up -d --build --force-recreate --remove-orphans
+	docker compose --file dc-produccion.yml --project-name control_acceso up -d --build --force-recreate --remove-orphans
 	docker ps
 
 _build:
 	docker compose down
-	docker compose --project-name apps-dcc-template up -d --build --force-recreate --remove-orphans
+	docker compose --project-name control_acceso up -d --build --force-recreate --remove-orphans
 	docker ps
 
 update:
@@ -16,17 +16,17 @@ update:
 	git stash pop
 
 logs:
-	docker logs -f apps-dcc-template
+	docker logs -f control_acceso
 
 ssh:
-	docker exec -it apps-dcc-template bash
+	docker exec -it control_acceso bash
 
 __clean:
-	docker stop apps-dcc-template
-	docker rm apps-dcc-template
+	docker stop control_acceso
+	docker rm control_acceso
 	docker stop postgresql
 	docker rm postgresql
 	rm -rf ./data
 	make _build
-	docker exec apps-dcc-template python manage.py migrate
-	docker exec apps-dcc-template make loaddata
+	docker exec control_acceso python manage.py migrate
+	docker exec control_acceso make loaddata

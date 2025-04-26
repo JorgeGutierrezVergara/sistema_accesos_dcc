@@ -10,14 +10,14 @@ services:
         environment: 
             POSTGRES_USER: desarrollo
             POSTGRES_PASSWORD: desarroll0
-            POSTGRES_DB: apps_dcc_template
+            POSTGRES_DB: control_acceso
         healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U desarrollo -d apps-dcc-template"]
+            test: ["CMD-SHELL", "pg_isready -U desarrollo -d control_acceso"]
             interval: 10s
             timeout: 5s
             retries: 5
     django:
-        container_name: apps-dcc-template
+        container_name: control_acceso
         build: 
             context: ../
             dockerfile: .docker/app/Dockerfile

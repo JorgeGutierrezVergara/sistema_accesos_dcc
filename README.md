@@ -1,4 +1,4 @@
-# 🧩 apps_dcc_template
+# 🧩 control_acceso
 
 🎯 **Plantilla base para aplicaciones del DCC**  
 Esta plantilla proporciona una **estructura reutilizable y escalable** para desarrollar módulos dentro del ecosistema del DCC (Departamento de Ciencias de la Computación, Universidad de Chile). Está pensada para facilitar el desarrollo ágil y mantener buenas prácticas, integrando componentes comunes, configuraciones iniciales optimizadas y una base sólida para construir nuevas aplicaciones.
@@ -40,9 +40,9 @@ Una vez finalizado, deberías ver algo como lo siguiente:
 
 ```
 [+] Running 3/3
- ✔ Network apps-dcc-template_default  Created
+ ✔ Network control_acceso_default  Created
  ✔ Container postgresql               Healthy
- ✔ Container apps-dcc-template        Started
+ ✔ Container control_acceso        Started
 ```
 
 Puedes verificar los contenedores con:
@@ -55,7 +55,7 @@ Ejemplo de salida:
 
 ```
 CONTAINER ID   IMAGE                      COMMAND                  CREATED          STATUS                    PORTS                                            NAMES
-cfa17ae1392b   apps-dcc-template-django   "sh -c 'python -m de…"   11 seconds ago   Up Less than a second     0.0.0.0:5678->5678/tcp, 0.0.0.0:8000->8000/tcp   apps-dcc-template
+cfa17ae1392b   control_acceso-django   "sh -c 'python -m de…"   11 seconds ago   Up Less than a second     0.0.0.0:5678->5678/tcp, 0.0.0.0:8000->8000/tcp   control_acceso
 3857b1945b6f   postgres:13.3              "docker-entrypoint.s…"   11 seconds ago   Up 11 seconds (healthy)   5432/tcp                                         postgresql
 ```
 
