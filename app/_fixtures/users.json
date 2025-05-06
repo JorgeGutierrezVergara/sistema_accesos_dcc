@@ -4,7 +4,7 @@
   "pk": 2,
   "fields": {
     "password": "",
-    "last_login": "2025-04-29T18:56:31.698Z",
+    "last_login": "2025-05-06T19:39:41.388Z",
     "is_superuser": true,
     "username": "15370707",
     "first_name": "Luis",
@@ -128,6 +128,27 @@
     "is_staff": true,
     "is_active": true,
     "date_joined": "2025-04-29T19:04:11.350Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$Ki8pA2vAwmc5GqP78O5hnk$xG4HO85/vVegM2ihDHBYAg8kni6v9dV9H30WdPhR5Rk=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "20672965",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-05-06T19:45:32.266Z",
     "url_foto": null,
     "alias": "",
     "data": null,
