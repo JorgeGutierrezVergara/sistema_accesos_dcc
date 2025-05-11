@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 def _get_api_data(url, token):
     try:
-        response = requests.get(url, headers={"Authorization": f"token {token}"})
+        response = requests.get(url, headers={"Authorization": f"Bearer {token}"})
         if response.status_code == 200 and response.json():
             logging.info(f"get:api_data: {url} - ok")
             return response.json()
@@ -23,6 +23,10 @@ def _get_api_data(url, token):
 
 def _get_all_data(url, token):
     data = _get_api_data(url, token)
+
+    if isinstance(data, list):
+        return data
+
     results = data.get("results", [])
     while data.get("next"):
         data = _get_api_data(data["next"], token)
@@ -31,8 +35,4 @@ def _get_all_data(url, token):
 
 
 def get_mufasa_data(endpoint):
-    return _get_all_data(settings.API_IMPORTER_MUFASA_URL + endpoint, settings.API_IMPORTER_MUFASA_TOKEN)
-
-
-def get_personas_data(endpoint):
-    return _get_all_data(settings.API_GESTION_PERSONAS_URL + endpoint, settings.API_GESTION_PERSONAS_TOKEN)
+    return _get_all_data(settings.MUFASA_URL + endpoint, settings.MUFASA_TOKEN)
