@@ -159,3 +159,8 @@ class Parametro(BaseModel):
 
     def __str__(self):
         return f"{self.identificador}: {self.valor}"
+
+
+class Programa(BaseModel):
+    nombre = models.CharField(max_length=254, default="", verbose_name="Nombre del programa")
+    mufasa_id = models.CharField(max_length=254, blank=True, null=True, unique=True, verbose_name="Identificador externo")

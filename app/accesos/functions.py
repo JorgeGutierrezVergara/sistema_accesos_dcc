@@ -1,5 +1,6 @@
 import logging
 import traceback
+from itertools import islice
 
 import requests
 from django.conf import settings
@@ -36,3 +37,7 @@ def _get_all_data(url, token):
 
 def get_mufasa_data(endpoint):
     return _get_all_data(settings.MUFASA_URL + endpoint, settings.MUFASA_TOKEN)
+
+
+def grouper(iterable, n=100):
+    yield from iter(lambda it=iter(iterable): list(islice(it, n)), [])

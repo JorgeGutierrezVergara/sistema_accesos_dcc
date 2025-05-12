@@ -1,0 +1,204 @@
+[
+  {
+    "model": "accesos.parametro",
+    "pk": 1,
+    "fields": {
+      "fecha_creacion": "2025-05-11T18:59:15.557Z",
+      "fecha_modificacion": "2025-05-11T18:59:15.557Z",
+      "nombre": "Periodo Activo",
+      "identificador": "periodo_actual",
+      "valor": "2025.1",
+      "tipo": "texto"
+    }
+  },
+  {
+    "model": "accesos.parametro",
+    "pk": 2,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:21:09.440Z",
+      "fecha_modificacion": "2025-05-11T19:21:09.440Z",
+      "nombre": "codigos_ingenieria_csv",
+      "identificador": "codigos_ingenieria_csv",
+      "valor": "41",
+      "tipo": "tipo_int"
+    }
+  },
+  {
+    "model": "accesos.parametro",
+    "pk": 3,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:21:35.387Z",
+      "fecha_modificacion": "2025-05-11T19:21:35.387Z",
+      "nombre": "codigos_doctorado_csv",
+      "identificador": "codigos_doctorado_csv",
+      "valor": "41",
+      "tipo": "tipo_int"
+    }
+  },
+  {
+    "model": "accesos.parametro",
+    "pk": 4,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "codigos_ec_csv",
+      "identificador": "codigos_ec_csv",
+      "valor": "41",
+      "tipo": "tipo_int"
+    }
+  },
+  {
+    "model": "accesos.parametro",
+    "pk": 5,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:54.057Z",
+      "fecha_modificacion": "2025-05-11T19:22:54.057Z",
+      "nombre": "codigos_magister_csv",
+      "identificador": "codigos_magister_csv",
+      "valor": "41",
+      "tipo": "texto"
+    }
+  },
+  {
+    "model": "accesos.parametro",
+    "pk": 6,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:23:06.780Z",
+      "fecha_modificacion": "2025-05-11T19:23:06.780Z",
+      "nombre": "codigos_mti_csv",
+      "identificador": "codigos_mti_csv",
+      "valor": "41",
+      "tipo": "texto"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 1,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Doctorado en Ciencias, Mención Computación",
+      "mufasa_id": "473"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 2,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Doctorado en Computación",
+      "mufasa_id": "477"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 3,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Ingeniería Civil en Computación",
+      "mufasa_id": "501"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 4,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Magíster en Ciencias, Mención Computación",
+      "mufasa_id": "581"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 5,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Magíster en Tecnologías de la Información",
+      "mufasa_id": "615"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 36,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Ingenieria y Calidad de Software",
+      "mufasa_id": "425"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 77,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postitulo en Seguridad Computacional",
+      "mufasa_id": "433"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 78,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Gestión de Proyectos Informáticos",
+      "mufasa_id": "409"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 79,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Gestión de Calidad de Software",
+      "mufasa_id": "406"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 80,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Tecnologías de la Información",
+      "mufasa_id": "435"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 84,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Extensión Python Aplicado a la Ciencia",
+      "mufasa_id": "365"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 85,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Ciencias e Ingeniería de Datos",
+      "mufasa_id": "376"
+    }
+  },
+  {
+    "model": "accesos.programa",
+    "pk": 87,
+    "fields": {
+      "fecha_creacion": "2025-05-11T19:22:38.793Z",
+      "fecha_modificacion": "2025-05-11T19:22:38.793Z",
+      "nombre": "Diploma de Postítulo en Ingenieria de Software",
+      "mufasa_id": "417"
+    }
+  }
+]
