@@ -1,50 +1,61 @@
-import pandas as pd
-from django.contrib.auth.models import Group, User
-from django.core.management.base import BaseCommand
-from util.models import Parametro
+import logging
 
-from accesos.functions import get_mufasa_data
-from accesos.groups import ESTUDIANTES_DOCTORADO, ESTUDIANTES_EC, ESTUDIANTES_INGENIERIA, ESTUDIANTES_MAGISTER, ESTUDIANTES_MTI
+from django.core.management.base import BaseCommand
+from django.utils.text import slugify
+
+from accesos.functions import get_mufasa_data, grouper
+from accesos.models import Parametro, Programa, Student
+
+logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
     help = "Actualiza los grupos automáticos de Estudiantes si están activos en sus carreras"
 
     def handle(self, *args, **options):
-        carreras = pd.DataFrame(get_mufasa_data("/carreras"))
-        # relaciono grupos con codigos de carrera desde los Parámetros
-        GRUPO_CODIGOS = {
-            ESTUDIANTES_INGENIERIA: Parametro.objects.filter(identificador="codigos_ingenieria_csv").first().valor,
-            ESTUDIANTES_DOCTORADO: Parametro.objects.filter(identificador="codigos_doctorado_csv").first().valor,
-            ESTUDIANTES_EC: Parametro.objects.filter(identificador="codigos_ec_csv").first().valor,
-            ESTUDIANTES_MAGISTER: Parametro.objects.filter(identificador="codigos_magister_csv").first().valor,
-            ESTUDIANTES_MTI: Parametro.objects.filter(identificador="codigos_mti_csv").first().valor,
-        }
-        carreras = carreras[carreras["id_carrera"].isin([codigo for _, codigos in GRUPO_CODIGOS.items() for codigo in codigos.split(",")])]
-        # cambio codigos de carrera por ids de carrera de la API
-        for grupo, codigos in GRUPO_CODIGOS.items():
-            GRUPO_CODIGOS[grupo] = ",".join(
-                [str(carreras[carreras["id_carrera"] == codigo]["id"].values[0]) for codigo in codigos.split(",")]
-            )
+        periodo_actual = Parametro.objects.get(identificador="periodo_actual").valor
+        print(f"Actualizando estudiantes para el periodo {periodo_actual}")
 
-        for grupo, ids in GRUPO_CODIGOS.items():
-            self.stdout.write(self.style.SUCCESS(f"Actualizando grupo {grupo} con códigos: {codigos}"))
-            grupo = Group.objects.get(name=grupo)
-            grupo.user_set.clear()
+        # Obtener programas válidos
+        programas = Programa.objects.all()
+        id_programas = list(map(int, programas.values_list("mufasa_id", flat=True)))
 
-            ruts = pd.DataFrame()
-            for ids in codigos.split(","):
-                estudiantes = pd.DataFrame(get_mufasa_data(f"/carreras-alumno?carrera={id}"))
-                # TODO definir que es "activo" y filtrar por activo
-                ruts = ruts.append(estudiantes["rut"].unique())
-            ruts = ruts.drop_duplicates()
-            self.stdout.write(self.style.SUCCESS(f"Se encontraron {len(ruts)} estudiantes para el grupo"))
+        # Obtener alumnos del periodo actual
+        carreras_alumnos = get_mufasa_data("/carreras_alumnos")
 
-        creados = 0
-        for rut in ruts:
-            user, created = User.objects.get_or_create(username=rut, defaults={"password": ""})
-            if created:
-                creados += 1
-            grupo.user_set.add(user)
-        self.stdout.write(self.style.SUCCESS(f"Se crearon {creados} usuarios nuevos"))
-        self.stdout.write(self.style.SUCCESS("Proceso terminado"))
+        ruts_alumnos = set()
+
+        for ca_alu in carreras_alumnos:
+            carrera_id = ca_alu["id_carrera"]
+            if carrera_id not in id_programas:
+                continue
+            rut_alumno = ca_alu["rut"]
+            ruts_alumnos.add(rut_alumno)
+
+        for rut in ruts_alumnos:
+            print(f"Actualizando estudiante: {rut}")
+            persona = get_mufasa_data(f"/personas?rut={int(rut)}")
+
+            print(persona)
+
+            # nombre = f"{persona.get('nombre1', '')} {persona.get('nombre2', '')} {persona.get('apellido1', '')} {persona.get('apellido2', '')}".strip()
+            # email = persona.get("email", f"{persona['rut']}@sinemail.cl")
+            # print(f"Actualizando estudiante: {nombre} ({persona['rut']})")
+            # rut_alumno = persona["rut"]
+            # estudiante, created = Student.objects.update_or_create(
+            #     RUT=str(rut_alumno),
+            #     defaults={
+            #         "name": nombre.title(),
+            #         "email": email.lower(),
+            #         "is_student": 1,
+            #         "is_local": True,
+            #         "is_regular": True,
+            #         "is_DCC": True,
+            #         "slug_name": slugify(nombre),
+            #     },
+            # )
+
+            # if created:
+            #     logger.info(f"✅ Estudiante creado: {estudiante.name} ({estudiante.RUT})")
+            # else:
+            #     logger.info(f"🔁 Estudiante actualizado: {estudiante.name} ({estudiante.RUT})")

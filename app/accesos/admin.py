@@ -61,8 +61,16 @@ class PersonAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("name", "RUT", "is_regular", "is_DCC", "career_code")
-    search_fields = ("name", "RUT", "career_code")
+    list_display = (
+        "name",
+        "RUT",
+        "is_regular",
+        "is_DCC",
+    )
+    search_fields = (
+        "name",
+        "RUT",
+    )
     list_filter = ("is_regular", "is_DCC")
 
 

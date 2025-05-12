@@ -52,7 +52,6 @@ class Person(BaseModel):
 class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
-    career_code = models.CharField(max_length=30)
 
 
 class TokenID(BaseModel):
