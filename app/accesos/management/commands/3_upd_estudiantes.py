@@ -3,7 +3,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
-from accesos.functions import get_mufasa_data, grouper
+from accesos.functions import get_mufasa_data
 from accesos.models import Parametro, Programa, Student
 
 logger = logging.getLogger(__name__)
@@ -34,28 +34,27 @@ class Command(BaseCommand):
 
         for rut in ruts_alumnos:
             print(f"Actualizando estudiante: {rut}")
-            persona = get_mufasa_data(f"/personas?rut={int(rut)}")
+            personas = get_mufasa_data(f"/personas?rut[]={int(rut)}")
+            persona = personas[0]
 
-            print(persona)
+            nombre = f"{persona.get('nombre1', '')} {persona.get('nombre2', '')} {persona.get('apellido1', '')} {persona.get('apellido2', '')}".strip()
+            email = persona.get("email", f"{persona['rut']}@sinemail.cl")
+            print(f"Actualizando estudiante: {nombre} ({persona['rut']})")
+            rut_alumno = persona["rut"]
+            estudiante, created = Student.objects.update_or_create(
+                RUT=str(rut_alumno),
+                defaults={
+                    "name": nombre.title(),
+                    "email": email.lower(),
+                    "is_student": 1,
+                    "is_local": True,
+                    "is_regular": True,
+                    "is_DCC": True,
+                    "slug_name": slugify(nombre),
+                },
+            )
 
-            # nombre = f"{persona.get('nombre1', '')} {persona.get('nombre2', '')} {persona.get('apellido1', '')} {persona.get('apellido2', '')}".strip()
-            # email = persona.get("email", f"{persona['rut']}@sinemail.cl")
-            # print(f"Actualizando estudiante: {nombre} ({persona['rut']})")
-            # rut_alumno = persona["rut"]
-            # estudiante, created = Student.objects.update_or_create(
-            #     RUT=str(rut_alumno),
-            #     defaults={
-            #         "name": nombre.title(),
-            #         "email": email.lower(),
-            #         "is_student": 1,
-            #         "is_local": True,
-            #         "is_regular": True,
-            #         "is_DCC": True,
-            #         "slug_name": slugify(nombre),
-            #     },
-            # )
-
-            # if created:
-            #     logger.info(f"✅ Estudiante creado: {estudiante.name} ({estudiante.RUT})")
-            # else:
-            #     logger.info(f"🔁 Estudiante actualizado: {estudiante.name} ({estudiante.RUT})")
+            if created:
+                logger.info(f"✅ Estudiante creado: {estudiante.name} ({estudiante.RUT})")
+            else:
+                logger.info(f"🔁 Estudiante actualizado: {estudiante.name} ({estudiante.RUT})")
