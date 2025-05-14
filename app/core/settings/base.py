@@ -235,3 +235,5 @@ AUTH_USER_MODEL = "users.CustomUser"
 UCAMPUS_URL = get_env_variable("UCAMPUS_URL")
 UCAMPUS_USERNAME = get_env_variable("UCAMPUS_USERNAME")
 UCAMPUS_PASSWORD = get_env_variable("UCAMPUS_PASSWORD")
+MUFASA_URL = get_env_variable("MUFASA_URL")
+MUFASA_TOKEN = get_env_variable("MUFASA_TOKEN")

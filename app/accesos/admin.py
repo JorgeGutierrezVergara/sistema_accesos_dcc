@@ -2,7 +2,19 @@
 
 from django.contrib import admin
 
-from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, PersonBelongsToGroup, Student, TokenID, Zone
+from .models import (
+    Access,
+    Group,
+    GroupHasAccessToZone,
+    LogUpdate,
+    Parametro,
+    Person,
+    PersonBelongsToGroup,
+    Programa,
+    Student,
+    TokenID,
+    Zone,
+)
 
 
 class GroupHasAccessToZoneInline(admin.TabularInline):
@@ -49,8 +61,16 @@ class PersonAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ("name", "RUT", "is_regular", "is_DCC", "career_code")
-    search_fields = ("name", "RUT", "career_code")
+    list_display = (
+        "name",
+        "RUT",
+        "is_regular",
+        "is_DCC",
+    )
+    search_fields = (
+        "name",
+        "RUT",
+    )
     list_filter = ("is_regular", "is_DCC")
 
 
@@ -74,3 +94,26 @@ class PersonBelongsToGroupAdmin(admin.ModelAdmin):
 @admin.register(GroupHasAccessToZone)
 class GroupHasAccessToZoneAdmin(admin.ModelAdmin):
     list_display = ("group", "zone", "is_active")
+
+
+@admin.register(Parametro)
+class ParametroAdmin(admin.ModelAdmin):
+    list_display = (
+        "identificador",
+        "nombre",
+        "valor",
+    )
+    search_fields = (
+        "identificador",
+        "nombre",
+    )
+    list_filter = (("identificador"),)
+
+
+@admin.register(Programa)
+class ProgramaAdmin(admin.ModelAdmin):
+    list_display = (
+        "nombre",
+        "mufasa_id",
+    )
+    search_fields = ("nombre",)

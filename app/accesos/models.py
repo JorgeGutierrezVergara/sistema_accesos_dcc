@@ -1,46 +1,23 @@
-# access_is2/models.py
-
 from datetime import date, datetime
 
 from django.db import models
 from django.template.defaultfilters import slugify
+from tinymce.models import HTMLField
+
+from core.models import BaseModel
 
 
-class Zone(models.Model):
+class Zone(BaseModel):
     name = models.CharField(max_length=50, unique=True)
     description = models.TextField()
     slug_name = models.CharField(max_length=50, blank=True)
 
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
-        super(Zone, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
 
-class Access(models.Model):
-    name = models.CharField(max_length=50)
-    description = models.TextField()
-    access_code = models.CharField(max_length=50)
-    zone = models.ForeignKey(Zone, on_delete=models.SET_NULL, null=True)
-    slug_name = models.CharField(max_length=50, blank=True)
-
-    def save(self, *args, **kwargs):
-        self.slug_name = slugify(self.name)
-        super(Access, self).save(*args, **kwargs)
-
-    def has_access(self, rfid_code):
-        try:
-            zone = self.zone
-            zone_groups = zone.group_set
-            token = TokenID.objects.get(RFIDCode=rfid_code)
-            for group in zone_groups.all():
-                if token.RUT.groups.filter(id=group.id).exists() and not group.is_expired:
-                    return True
-            return False
-        except Exception:
-            return False
-
-
-class Group(models.Model):
+class Group(BaseModel):
     name = models.CharField(max_length=50, unique=True)
     description = models.TextField()
     expiration_date = models.DateField(null=True)
@@ -50,7 +27,7 @@ class Group(models.Model):
 
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
-        super(Group, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
     @property
     def is_expired(self):
@@ -58,7 +35,7 @@ class Group(models.Model):
         return self.expiration_date and self.expiration_date < today
 
 
-class Person(models.Model):
+class Person(BaseModel):
     name = models.CharField(max_length=100)
     RUT = models.CharField(max_length=20, unique=True)
     email = models.CharField(max_length=50)
@@ -69,27 +46,26 @@ class Person(models.Model):
 
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
-        super(Person, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
 
 
 class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
-    career_code = models.CharField(max_length=30)
 
 
-class TokenID(models.Model):
+class TokenID(BaseModel):
     RUT = models.ForeignKey(Person, on_delete=models.CASCADE)
     RFIDCode = models.CharField(max_length=50, unique=True)
     is_token_enabled = models.BooleanField()
 
 
-class PersonBelongsToGroup(models.Model):
+class PersonBelongsToGroup(BaseModel):
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
 
 
-class GroupHasAccessToZone(models.Model):
+class GroupHasAccessToZone(BaseModel):
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
     zone = models.ForeignKey(Zone, on_delete=models.CASCADE)
     is_active = models.BooleanField()
@@ -100,7 +76,90 @@ class GroupHasAccessToZone(models.Model):
         ]
 
 
-class LogUpdate(models.Model):
-    now = datetime.now()
-    day = models.CharField(max_length=50, default=now.strftime("%d/%m/%Y"))
-    hour = models.CharField(max_length=50, default=now.strftime("%H:%M:%S"))
+class Access(BaseModel):
+    name = models.CharField(max_length=50)
+    description = models.TextField()
+    access_code = models.CharField(max_length=50)
+    zone = models.ForeignKey(Zone, on_delete=models.SET_NULL, null=True)
+    slug_name = models.CharField(max_length=50, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.slug_name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def has_access(self, rfid_code):
+        """
+        Verifica si un token RFID tiene acceso permitido a esta zona.
+        """
+        try:
+            zone_groups = self.zone.group_set
+            token = TokenID.objects.get(RFIDCode=rfid_code)
+            for group in zone_groups.all():
+                if token.RUT.groups.filter(id=group.id).exists() and not group.is_expired:
+                    return True
+            return False
+        except Exception:
+            return False
+
+
+def current_day():
+    return datetime.now().strftime("%d/%m/%Y")
+
+
+def current_hour():
+    return datetime.now().strftime("%H:%M:%S")
+
+
+class LogUpdate(BaseModel):
+    day = models.CharField(max_length=50, default=current_day)
+    hour = models.CharField(max_length=50, default=current_hour)
+
+
+class Texto(BaseModel):
+    identificador = models.CharField(max_length=250, null=True, verbose_name="Identificador")
+    texto = HTMLField()
+
+    def __str__(self):
+        return self.identificador
+
+
+class Parametro(BaseModel):
+    nombre = models.CharField(max_length=100, blank=True, null=True, verbose_name="Nombre")
+    identificador = models.CharField(max_length=250, null=True, db_index=True, verbose_name="Identificador")
+    valor = models.CharField(max_length=250, null=True, verbose_name="Valor")
+
+    class Tipo(models.TextChoices):
+        TEXTO = "texto", "Texto"
+        NUMERO = "numero", "Número"
+        DECIMAL = "decimal", "Decimal"
+        FECHA = "fecha", "Fecha"
+        FECHA_HORA = "fecha_hora", "Fecha y Hora"
+        BOOLEANO = "booleano", "Booleano"
+        TIPO_INT = "tipo_int", "Tipo Entero"
+
+    tipo = models.CharField(max_length=50, choices=Tipo.choices, default=Tipo.TEXTO, verbose_name="Tipo")
+
+    @property
+    def get_valor(self):
+        """
+        Devuelve el valor del parámetro convertido al tipo correspondiente.
+        """
+        if self.tipo == self.Tipo.NUMERO:
+            return int(self.valor)
+        if self.tipo == self.Tipo.DECIMAL:
+            return float(self.valor)
+        if self.tipo == self.Tipo.FECHA:
+            return date.strptime(self.valor, "%Y-%m-%d %H:%M:%S")
+        if self.tipo == self.Tipo.FECHA_HORA:
+            return datetime.strptime(self.valor, "%Y-%m-%d %H:%M:%S")
+        if self.tipo == self.Tipo.BOOLEANO:
+            return self.valor.lower() in ("true", "1")
+        return self.valor
+
+    def __str__(self):
+        return f"{self.identificador}: {self.valor}"
+
+
+class Programa(BaseModel):
+    nombre = models.CharField(max_length=254, default="", verbose_name="Nombre del programa")
+    mufasa_id = models.CharField(max_length=254, blank=True, null=True, unique=True, verbose_name="Identificador externo")
