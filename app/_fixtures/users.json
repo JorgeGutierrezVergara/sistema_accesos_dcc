@@ -4,7 +4,7 @@
   "pk": 2,
   "fields": {
     "password": "",
-    "last_login": "2025-04-09T18:26:49.861Z",
+    "last_login": "2025-05-11T19:19:56.988Z",
     "is_superuser": true,
     "username": "15370707",
     "first_name": "Luis",
@@ -15,7 +15,143 @@
     "date_joined": "2025-04-09T18:08:07.733Z",
     "url_foto": "http://servicios.dcc.uchile.cl/media/personas/foto_6294cec4fb6a91ac3056baa8c1711035f1557cf3.jpeg",
     "alias": "Luis Herrera G.",
-    "data": {},
+    "data": {
+      "email": "lherrera@dcc.uchile.cl",
+      "valid": true,
+      "persona": {
+        "rut": 15370707,
+        "foto": "http://servicios.dcc.uchile.cl/media/personas/foto_6294cec4fb6a91ac3056baa8c1711035f1557cf3.jpeg",
+        "alias": "Luis Herrera G.",
+        "email": "luis.herrera.g@uchile.cl",
+        "genero": "Masculino",
+        "nombre1": "Luis",
+        "nombre2": "Emmanuel",
+        "apellido1": "Herrera",
+        "apellido2": "Garnica",
+        "estudiante": null,
+        "funcionario": {
+          "uid": "lherrera",
+          "anexo": 77531,
+          "email": "lherrera@dcc.uchile.cl",
+          "roles": [],
+          "qui_id": null,
+          "jerarquia": null
+        },
+        "is_estudiante": false,
+        "is_funcionario": true,
+        "get_nombre_reverso": "Herrera Garnica, Luis Emmanuel",
+        "get_nombre_completo": "Luis Emmanuel Herrera Garnica"
+      },
+      "username": "15370707",
+      "last_name": "Herrera Gárnica",
+      "autorizado": true,
+      "first_name": "Luis"
+    },
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$Pe8J9YMsxIhop4CmYQy0Yv$06mIbqYYyKSSHXzFv49e7fOXhYxRW0Vlo3Q9S+q/EVo=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "20267524",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-29T18:58:28.290Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$L0u93IUF6Txzg3SM4RkZbZ$Ovv29nndiGjtWCVHERHyXPoemQRtC3GCcCZynsTPGX8=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "21163003",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-29T19:02:16.960Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$m7Zre0hfa2VCESdVjQEPvi$ulfRuege5SsprIBJjM30FvwZheNEGU8p9uDRSDsywH0=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "20108639",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-29T19:03:06.289Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$whXmHC4sZ2FqGzX4eDyMAg$VaS+2Yuld+MSJcSX7X/kRNSlfJVq5wpdxkZCD9G0C5Y=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "20286155",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-04-29T19:04:11.350Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "users.customuser",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$Ki8pA2vAwmc5GqP78O5hnk$xG4HO85/vVegM2ihDHBYAg8kni6v9dV9H30WdPhR5Rk=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "20672965",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-05-06T19:45:32.266Z",
+    "url_foto": null,
+    "alias": "",
+    "data": null,
     "groups": [],
     "user_permissions": []
   }

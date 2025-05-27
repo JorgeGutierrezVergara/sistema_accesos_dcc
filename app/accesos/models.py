@@ -1,33 +1,165 @@
-from django.contrib.auth.models import Group
+from datetime import date, datetime
+
 from django.db import models
+from django.template.defaultfilters import slugify
+from tinymce.models import HTMLField
 
-from users.models import CustomUser as User
+from core.models import BaseModel
 
 
-class Zona(models.Model):
-    id = models.CharField(max_length=50, primary_key=True)
-    nombre = models.CharField(max_length=50)
-    grupos = models.ManyToManyField(Group, related_name="grupos")
+class Zone(BaseModel):
+    name = models.CharField(max_length=50, unique=True)
+    description = models.TextField()
+    slug_name = models.CharField(max_length=50, blank=True)
 
-    def get_grupos_lst(self):
-        return " ".join([grupo.name for grupo in self.grupos.all()])
+    def save(self, *args, **kwargs):
+        self.slug_name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
+class Group(BaseModel):
+    name = models.CharField(max_length=50, unique=True)
+    description = models.TextField()
+    expiration_date = models.DateField(null=True)
+    is_personal = models.BooleanField(default=False)
+    zones = models.ManyToManyField(Zone, through="GroupHasAccessToZone")
+    slug_name = models.CharField(max_length=50, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.slug_name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    @property
+    def is_expired(self):
+        today = date.today()
+        return self.expiration_date and self.expiration_date < today
+
+
+class Person(BaseModel):
+    name = models.CharField(max_length=100)
+    RUT = models.CharField(max_length=20, unique=True)
+    email = models.CharField(max_length=50)
+    is_student = models.PositiveSmallIntegerField()
+    is_local = models.BooleanField(default=True)
+    groups = models.ManyToManyField(Group, through="PersonBelongsToGroup")
+    slug_name = models.CharField(max_length=100, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.slug_name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
+class Student(Person):
+    is_regular = models.BooleanField()
+    is_DCC = models.BooleanField()
+
+
+class TokenID(BaseModel):
+    RUT = models.ForeignKey(Person, on_delete=models.CASCADE)
+    RFIDCode = models.CharField(max_length=50, unique=True)
+    is_token_enabled = models.BooleanField()
+
+
+class PersonBelongsToGroup(BaseModel):
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    group = models.ForeignKey(Group, on_delete=models.CASCADE)
+
+
+class GroupHasAccessToZone(BaseModel):
+    group = models.ForeignKey(Group, on_delete=models.CASCADE)
+    zone = models.ForeignKey(Zone, on_delete=models.CASCADE)
+    is_active = models.BooleanField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "zone"], name="No duplicated group-zone pairs"),
+        ]
+
+
+class Access(BaseModel):
+    name = models.CharField(max_length=50)
+    description = models.TextField()
+    access_code = models.CharField(max_length=50)
+    zone = models.ForeignKey(Zone, on_delete=models.SET_NULL, null=True)
+    slug_name = models.CharField(max_length=50, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.slug_name = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def has_access(self, rfid_code):
+        """
+        Verifica si un token RFID tiene acceso permitido a esta zona.
+        """
+        try:
+            zone_groups = self.zone.group_set
+            token = TokenID.objects.get(RFIDCode=rfid_code)
+            for group in zone_groups.all():
+                if token.RUT.groups.filter(id=group.id).exists() and not group.is_expired:
+                    return True
+            return False
+        except Exception:
+            return False
+
+
+def current_day():
+    return datetime.now().strftime("%d/%m/%Y")
+
+
+def current_hour():
+    return datetime.now().strftime("%H:%M:%S")
+
+
+class LogUpdate(BaseModel):
+    day = models.CharField(max_length=50, default=current_day)
+    hour = models.CharField(max_length=50, default=current_hour)
+
+
+class Texto(BaseModel):
+    identificador = models.CharField(max_length=250, null=True, verbose_name="Identificador")
+    texto = HTMLField()
 
     def __str__(self):
-        return self.nombre
+        return self.identificador
 
 
-class Token(models.Model):
-    class Tipo(models.IntegerChoices):
-        TUI = 1, "TUI"
-        TDCC = 2, "Token DCC"
-        OTRO = 3, "Otro"
+class Parametro(BaseModel):
+    nombre = models.CharField(max_length=100, blank=True, null=True, verbose_name="Nombre")
+    identificador = models.CharField(max_length=250, null=True, db_index=True, verbose_name="Identificador")
+    valor = models.CharField(max_length=250, null=True, verbose_name="Valor")
 
-    usuario = models.ForeignKey(User, on_delete=models.CASCADE)
-    tipo = models.IntegerField(choices=Tipo.choices, default=Tipo.TDCC)
-    numero = models.CharField(max_length=100, unique=True)
-    fecha_creacion = models.DateField(auto_now_add=True)
-    fecha_modificacion = models.DateField(auto_now=True)
-    fecha_expiracion = models.DateField(null=True, blank=True)
+    class Tipo(models.TextChoices):
+        TEXTO = "texto", "Texto"
+        NUMERO = "numero", "Número"
+        DECIMAL = "decimal", "Decimal"
+        FECHA = "fecha", "Fecha"
+        FECHA_HORA = "fecha_hora", "Fecha y Hora"
+        BOOLEANO = "booleano", "Booleano"
+        TIPO_INT = "tipo_int", "Tipo Entero"
+
+    tipo = models.CharField(max_length=50, choices=Tipo.choices, default=Tipo.TEXTO, verbose_name="Tipo")
+
+    @property
+    def get_valor(self):
+        """
+        Devuelve el valor del parámetro convertido al tipo correspondiente.
+        """
+        if self.tipo == self.Tipo.NUMERO:
+            return int(self.valor)
+        if self.tipo == self.Tipo.DECIMAL:
+            return float(self.valor)
+        if self.tipo == self.Tipo.FECHA:
+            return date.strptime(self.valor, "%Y-%m-%d %H:%M:%S")
+        if self.tipo == self.Tipo.FECHA_HORA:
+            return datetime.strptime(self.valor, "%Y-%m-%d %H:%M:%S")
+        if self.tipo == self.Tipo.BOOLEANO:
+            return self.valor.lower() in ("true", "1")
+        return self.valor
 
     def __str__(self):
-        return f"{self.numero} - {self.tipo} - {self.usuario}"
+        return f"{self.identificador}: {self.valor}"
+
+
+class Programa(BaseModel):
+    nombre = models.CharField(max_length=254, default="", verbose_name="Nombre del programa")
+    mufasa_id = models.CharField(max_length=254, blank=True, null=True, unique=True, verbose_name="Identificador externo")

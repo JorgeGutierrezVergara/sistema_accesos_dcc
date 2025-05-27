@@ -2,8 +2,8 @@ services:
     django:
         networks:
             - nginx-proxy
-        container_name: control_acceso
-        hostname: control_acceso.apps.dcc.uchile.cl
+        container_name: control_accesos
+        hostname: control_accesos.apps.dcc.uchile.cl
         build: 
             context: ../
             dockerfile: .docker/app/Dockerfile
@@ -11,11 +11,11 @@ services:
             args:
                 UID: 1001
                 GID: 100
-        command: gunicorn --workers=2 --threads=4 --worker-class=gthread --worker-tmp-dir /dev/shm --env SCRIPT_NAME=/url_conf_nginx --bind :8000 core.wsgi
+        command: gunicorn --workers=2 --threads=4 --worker-class=gthread --worker-tmp-dir /dev/shm --env SCRIPT_NAME=/servicios/control_accesos --bind :8000 core.wsgi
         volumes:
-            - /home/instalar/static/control_acceso/:/static/:rw
-            - /home/instalar/media/control_acceso/:/media/:rw
-            - /home/instalar/logs/control_acceso:/logs:rw
+            - /home/instalar/static/control_accesos/:/static/:rw
+            - /home/instalar/media/control_accesos/:/media/:rw
+            - /home/instalar/logs/control_accesos:/logs:rw
             - /etc/timezone:/etc/timezone:ro
             - /etc/localtime:/etc/localtime:ro
         expose:

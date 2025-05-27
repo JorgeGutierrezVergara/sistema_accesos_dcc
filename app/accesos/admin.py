@@ -1,22 +1,119 @@
-# from django.contrib import admin
+# access_is2/admin.py
 
-# from .models import Token, Zona
+from django.contrib import admin
+
+from .models import (
+    Access,
+    Group,
+    GroupHasAccessToZone,
+    LogUpdate,
+    Parametro,
+    Person,
+    PersonBelongsToGroup,
+    Programa,
+    Student,
+    TokenID,
+    Zone,
+)
 
 
-# @admin.register(Zona)
-# class ZonaAdmin(admin.ModelAdmin):
-#     list_display = ("id", "nombre", "get_grupos_lst")
-#     filter_horizontal = ("grupos",)
-
-#     def get_grupos_lst(self, obj):
-#         return obj.get_grupos_lst()
-
-#     get_grupos_lst.short_description = "Grupos"
+class GroupHasAccessToZoneInline(admin.TabularInline):
+    model = GroupHasAccessToZone
+    extra = 1
 
 
-# @admin.register(Token)
-# class TokenAdmin(admin.ModelAdmin):
-#     list_display = ("numero", "usuario", "fecha_creacion", "fecha_modificacion", "fecha_expiracion")
-#     readonly_fields = ("fecha_creacion", "fecha_modificacion")
-#     search_fields = ("usuario__username", "numero")
-#     list_filter = ("tipo",)
+class PersonBelongsToGroupInline(admin.TabularInline):
+    model = PersonBelongsToGroup
+    extra = 1
+
+
+@admin.register(Zone)
+class ZoneAdmin(admin.ModelAdmin):
+    list_display = ("name", "description", "slug_name")
+    search_fields = ("name",)
+    prepopulated_fields = {"slug_name": ("name",)}
+
+
+@admin.register(Access)
+class AccessAdmin(admin.ModelAdmin):
+    list_display = ("name", "access_code", "zone", "slug_name")
+    search_fields = ("name", "access_code")
+    list_filter = ("zone",)
+    prepopulated_fields = {"slug_name": ("name",)}
+
+
+@admin.register(Group)
+class GroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "expiration_date", "is_personal", "is_expired", "slug_name")
+    search_fields = ("name",)
+    inlines = [GroupHasAccessToZoneInline]
+    prepopulated_fields = {"slug_name": ("name",)}
+
+
+@admin.register(Person)
+class PersonAdmin(admin.ModelAdmin):
+    list_display = ("name", "RUT", "email", "is_student", "is_local", "slug_name")
+    search_fields = ("name", "RUT", "email")
+    list_filter = ("is_local", "is_student")
+    inlines = [PersonBelongsToGroupInline]
+    prepopulated_fields = {"slug_name": ("name",)}
+
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "RUT",
+        "is_regular",
+        "is_DCC",
+    )
+    search_fields = (
+        "name",
+        "RUT",
+    )
+    list_filter = ("is_regular", "is_DCC")
+
+
+@admin.register(TokenID)
+class TokenIDAdmin(admin.ModelAdmin):
+    list_display = ("RUT", "RFIDCode", "is_token_enabled")
+    search_fields = ("RFIDCode", "RUT__name")
+
+
+@admin.register(LogUpdate)
+class LogUpdateAdmin(admin.ModelAdmin):
+    list_display = ("day", "hour")
+
+
+# Las relaciones intermedias también se pueden registrar si quieres verlas directamente:
+@admin.register(PersonBelongsToGroup)
+class PersonBelongsToGroupAdmin(admin.ModelAdmin):
+    list_display = ("person", "group")
+
+
+@admin.register(GroupHasAccessToZone)
+class GroupHasAccessToZoneAdmin(admin.ModelAdmin):
+    list_display = ("group", "zone", "is_active")
+
+
+@admin.register(Parametro)
+class ParametroAdmin(admin.ModelAdmin):
+    list_display = (
+        "identificador",
+        "nombre",
+        "valor",
+    )
+    search_fields = (
+        "identificador",
+        "nombre",
+    )
+    list_filter = (("identificador"),)
+
+
+@admin.register(Programa)
+class ProgramaAdmin(admin.ModelAdmin):
+    list_display = (
+        "nombre",
+        "mufasa_id",
+    )
+    search_fields = ("nombre",)
