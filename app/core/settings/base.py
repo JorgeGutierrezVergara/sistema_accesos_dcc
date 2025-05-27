@@ -52,6 +52,7 @@ INSTALLED_APPS += [
 INSTALLED_APPS += [
     # Acá irán las aplicaciones creadas por el área de desarrollo de software.
     "accesos.apps.AccesosConfig",
+    "api_cards.apps.ApiCardsConfig",
 ]
 
 MIDDLEWARE = [

@@ -11077,8 +11077,8 @@
   "model": "accesos.person",
   "pk": 792,
   "fields": {
-    "fecha_creacion": "2025-05-13T01:41:42.000Z",
-    "fecha_modificacion": "2025-05-13T01:41:42.000Z",
+    "fecha_creacion": "2025-05-13T01:41:42Z",
+    "fecha_modificacion": "2025-05-13T01:41:42Z",
     "name": "Oscar Ignacio Soto Núñez",
     "RUT": "20299568",
     "email": "oscarstnu@gmail.com",

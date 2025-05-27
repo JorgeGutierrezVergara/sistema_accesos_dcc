@@ -2,6 +2,7 @@ loaddata:
 	python manage.py loaddata _fixtures/users.json
 	python manage.py loaddata _fixtures/polls.json
 	python manage.py loaddata _fixtures/accesos.json
+	python manage.py loaddata _fixtures/cards.json
 
 # backup:
 # 	mkdir bkp
@@ -13,6 +14,7 @@ dumpdata:
 	python manage.py dumpdata users.customuser --indent 2 > _fixtures/users.json
 	python manage.py dumpdata polls --indent 2 > _fixtures/polls.json
 	python manage.py dumpdata accesos --indent 2 > _fixtures/accesos.json
+	python manage.py dumpdata api_cards --indent 2 > _fixtures/cards.json
 
 
 precommit:
