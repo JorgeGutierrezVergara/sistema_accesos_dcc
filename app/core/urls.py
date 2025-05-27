@@ -20,7 +20,7 @@ urlpatterns = [
     path("demo/", include("demo.urls")),
     path("info", infoView, name="info"),
     path("accesos/", include("accesos.urls")),
-    # path("", include("api_cards.urls")),
+    path("", include("api_cards.urls")),
 ]
 
 if settings.DEBUG:
