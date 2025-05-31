@@ -10,7 +10,7 @@ from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from django.template.defaultfilters import slugify
 
-from .forms import ZoneForm
+from .forms import PersonForm, ZoneForm
 from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone
 
 class IndexView(TemplateView):
@@ -110,6 +110,78 @@ def admin_person(request, error=""):
 
 
 @login_required
+def edit_person(request, id):
+    person = Person.objects.filter(id=id)
+    if request.method == "POST":
+        data = request.POST
+        PersonForm(data)
+        try:
+            with transaction.atomic():
+                if name := data.get("nombre_completo"):
+                    person.update(name=name)
+                    person.update(slug_name=slugify(name))
+
+                if rut := data.get("rut"):
+                    rut = rut.replace(".", "").replace("-", "")
+                    person.update(RUT=rut.upper())
+
+                email = data.get("email")
+                if email or email == "":
+                    person.update(email=email)
+
+                for _id in data.getlist("deleted_tokens"):
+                    token = TokenID.objects.get(id=_id)
+                    token.delete()
+
+                for token in data.getlist("tokens"):
+                    token_array = token.split("-")
+                    new_token = TokenID(RUT=person[0], RFIDCode=token_array[0], is_token_enabled=token_array[1] == "true")
+                    new_token.save(force_insert=True)
+
+                for _id in data.getlist("habilitar"):
+                    token = TokenID.objects.filter(id=_id)
+                    token.update(is_token_enabled=True)
+
+                for _id in data.getlist("deshabilitar"):
+                    token = TokenID.objects.filter(id=_id)
+                    token.update(is_token_enabled=False)
+
+                for group_id in data.getlist("groups"):
+                    group = Group.objects.get(id=group_id)
+                    person[0].groups.add(group)
+
+                for group_id in data.getlist("deleted_groups"):
+                    group = Group.objects.get(id=group_id)
+                    person[0].groups.remove(group)
+
+                for zone_id in data.getlist("zones"):
+                    new_group = Group.objects.get_or_create(
+                        name=f"Grupo usuario {person[0].id}", description="Grupo personal", is_personal=True
+                    )[0]
+                    zone = Zone.objects.get(id=zone_id)
+                    GroupHasAccessToZone.objects.get_or_create(zone=zone, group=new_group, is_active=True)
+                    person[0].groups.add(new_group)
+
+                for zone_id in data.getlist("deleted_zones"):
+                    group = Group.objects.get(name=f"Grupo usuario {person[0].id}")
+                    group_zone = GroupHasAccessToZone.objects.get(zone=zone_id, group=group)
+                    group_zone.delete()
+
+                return HttpResponseRedirect("/persons")
+        except IntegrityError as e:
+            # TODO: manage error
+            print(f"{e=}")
+            return HttpResponseRedirect("/persons")
+
+    tokens = TokenID.objects.filter(RUT=person[0])
+    groups = groups = Group.objects.filter(is_personal=False)
+    zones = Zone.objects.all()
+
+    dicc = {"person": person[0], "tokens": tokens, "groups": groups, "zones": zones}
+    return render(request, "accesos/edit_person.html", dicc)
+
+
+@login_required
 def create_person(request):
     if request.method == "POST":
         data = request.POST
@@ -188,6 +260,55 @@ def admin_group(request):
 
 
 @login_required
+def edit_group(request, id):
+    group = Group.objects.filter(id=id)[0]
+    if request.method == "POST":
+        data = request.POST
+        print("data: ", data)
+        try:
+            with transaction.atomic():
+                if name := data.get("group_name"):
+                    group.nombre = name
+                    group.slug_name = slugify(name)
+
+                group.descripcion = data.get("description")
+
+                if date := data.get("expiration_date"):
+                    group.expiration_date = date
+                else:
+                    group.expiration_date = None
+
+                group.save()
+
+                if added_persons := data.get("persons"):
+                    for _id in added_persons.split(","):
+                        person = Person.objects.get(id=_id)
+                        group.person_set.add(person)
+
+                if deleted_persons := data.get("deleted_persons"):
+                    for _id in deleted_persons.split(","):
+                        person = Person.objects.get(id=_id)
+                        group.person_set.remove(person)
+
+                for _id in data.getlist("zones"):
+                    zone = Zone.objects.get(id=_id)
+                    GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, is_active=True)
+
+                for _id in data.getlist("deleted_zones"):
+                    group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
+                    group_zone.delete()
+
+                return HttpResponseRedirect("/groups")
+        except IntegrityError as e:
+            print(repr(e))
+
+    persons = Person.objects.order_by("name").all()
+    zones = Zone.objects.all()
+    formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
+    return render(request, "accesos/edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
+
+
+@login_required
 def create_group(request):
     if request.method == "POST":
         data = request.POST
@@ -255,6 +376,37 @@ def admin_zone(request):
         paginamiento = {"actual": pag, "total_pages": total_pages}
         dicc = {"zones": zone_data, "paginamiento": paginamiento, "search": search}
         return render(request, "accesos/admin_zone.html", dicc)
+
+
+@login_required
+def edit_zone(request, id):
+    zone = Zone.objects.filter(id=id)
+    if request.method == "POST":
+        data = request.POST
+        print(data)
+        try:
+            with transaction.atomic():
+                if name := data.get("zone_name"):
+                    zone.update(name=name)
+                    zone.update(slug_name=slugify(name))
+
+                zone.update(description=data.get("description"))
+
+                for _id in data.getlist("accesses"):
+                    access = Access.objects.get(id=_id)
+                    zone[0].access_set.add(access)
+
+                for _id in data.getlist("deleted_accesses"):
+                    access = Access.objects.get(id=_id)
+                    zone[0].access_set.remove(access)
+
+                return HttpResponseRedirect("/zones")
+        except IntegrityError as e:
+            print(repr(e))
+
+    accesses = Access.objects.all()
+    dicc = {"zone": zone[0], "accesses": accesses}
+    return render(request, "accesos/edit_zone.html", dicc)
 
 
 @login_required
@@ -327,6 +479,30 @@ def admin_access(request):
         paginamiento = {"actual": pag, "total_pages": total_pages}
         dicc = {"accesses": access_data, "paginamiento": paginamiento, "search": search}
         return render(request, "accesos/admin_access.html", dicc)
+
+
+@login_required
+def edit_access(request, id):
+    access = Access.objects.filter(id=id)
+    if request.method == "POST":
+        data = request.POST
+        try:
+            with transaction.atomic():
+                if data.get("nombre"):
+                    access.update(name=data.get("nombre"))
+                    access.update(slug_name=slugify(data.get("nombre")))
+
+                access.update(description=data.get("descripcion"))
+
+                if data.get("access_code"):
+                    access.update(access_code=data.get("access_code"))
+
+                return HttpResponseRedirect("/access")
+        except IntegrityError as e:
+            print(repr(e))
+
+    dicc = {"access": access[0]}
+    return render(request, "accesos/edit_access.html", dicc)
 
 
 @login_required

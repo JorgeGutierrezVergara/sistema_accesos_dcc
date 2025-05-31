@@ -1,6 +1,11 @@
 from django import forms
 
-from .models import Zone
+from .models import Person, Zone
+
+class PersonForm(forms.ModelForm):
+    class Meta:
+        model = Person
+        fields = ("name", "RUT", "email")
 
 
 class ZoneForm(forms.ModelForm):

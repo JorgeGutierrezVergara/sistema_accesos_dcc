@@ -14,4 +14,8 @@
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:create_group' %}'">Crear Grupo</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:create_zone' %}'">Crear Zona</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:create_access' %}'">Crear Acceso</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:edit_person' id=1%}'">Editar Persona</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:edit_group' id=1%}'">Editar Grupo</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:edit_zone' id=1%}'">Editar Zona</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:edit_access' id=1%}'">Editar Acceso</button>
 {% endblock content %}
