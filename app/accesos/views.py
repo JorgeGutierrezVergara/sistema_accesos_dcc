@@ -32,7 +32,7 @@ def index(request):
         print("data: ", data)
         if data.update:
             # update_api()
-            return HttpResponseRedirect("/accesos")
+            return HttpResponseRedirect("/accesos/home")
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
     last_log = LogUpdate.objects.all().last()
