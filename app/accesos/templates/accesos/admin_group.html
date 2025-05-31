@@ -2,8 +2,116 @@
 
 {% load humanize %}
 
+{% block title %}
+    <title>Administrar Grupos</title>
+{% endblock title %}
+
 {% block content %}
 
-    <h1>Administrar Grupos</h1>
+    {% load static %}
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Administrar Grupos</h1>
+            <fieldset class="border p-5">
+                <form id="searchForm" method="get" action="">
+                    <div class="input-group">
+                        <input type="text"
+                               class="form-control"
+                               id="search"
+                               name="search"
+                               {% if search %} value = "{{ search }}" {% else %} placeholder="Ingrese un término de búsqueda (ej: nombre)" {% endif %} />
+                        <button type="submit"
+                                class="btn btn-success"
+                                form="searchForm"
+                                value="Search">Buscar</button>
+                    </div>
+                </form>
+                <div class="button-group">
+                    <button type="button"
+                            id="btn_group"
+                            class="btn btn-success my-4"
+                            onClick="location.href='{% url 'accesos:create_group' %}'">Añadir Grupo</button>
+                    <button type="button"
+                            id="btn_group"
+                            class="btn btn-danger my-4"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal_tokens">Borrar Seleccionados</button>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col">Estado</th>
+                            <th class="text-center" scope="col">
+                                Seleccionar
+                                <input class="form-check-input mx-1"
+                                       type="checkbox"
+                                       value=""
+                                       id="check_todos"
+                                       onClick="select_all(this)" />
+                            </th>
+                        </tr>
+                    </thead>
+                    <form id="selectForm" method="post" action="">
+                        {% csrf_token %}
+                        <tbody>
+                            {% for group in groups %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'accesos:edit_group' id=group.id %}">{{ group.name }}</a>
+                                    </td>
+                                    <td>{{ group.description }}</td>
+                                    <td>
+                                        {% if group.is_expired %}
+                                            <i class="fa fa-exclamation-triangle text-warning"></i> Expirado
+                                        {% else %}
+                                            Activo
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               value="{{ group.id }}"
+                                               name="check_group"
+                                               id="check_"
+                                               {{ group.id }} />
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </form>
+                </table>
+                {% include './components/pagination.html' with route_name="accesos:admin_group" search=search %}
+            </fieldset>
+        </div>
+        <div class="modal" id="modal_tokens">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Confirmación</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">¿Está seguro de que desea eliminar el(los) grupo(s) seleccionado(s)?</div>
+                    <div class="modal-footer">
+                        <button type="submit"
+                                class="btn btn-success"
+                                data-bs-dismiss="modal"
+                                onclick=""
+                                form="selectForm">Confirmar</button>
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+  function select_all(source) {
+    checkboxes = document.getElementsByName("check_group");
+    for (var i = 0, n = checkboxes.length; i < n; i++) {
+      checkboxes[i].checked = source.checked;
+    }
+  }
+    </script>
     
 {% endblock content %}
