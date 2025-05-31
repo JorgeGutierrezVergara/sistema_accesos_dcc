@@ -5,12 +5,13 @@ from datetime import datetime
 
 from django.shortcuts import render
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from django.template.defaultfilters import slugify
 
 from .forms import ZoneForm
-from .models import Access, Group, LogUpdate, Person, TokenID, Zone
+from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone
 
 class IndexView(TemplateView):
     template_name = "accesos/index.html"
@@ -106,7 +107,46 @@ def admin_person(request, error=""):
         paginamiento = {"actual": pag, "total_pages": total_pages}
         dicc = {"test_data": test_data, "paginamiento": paginamiento, "error": error, "search": search}
         return render(request, "accesos/admin_person.html", dicc)
-    
+
+
+@login_required
+def create_person(request):
+    if request.method == "POST":
+        data = request.POST
+        print("data: ", data)
+        try:
+            with transaction.atomic():
+                person = Person.objects.create(
+                    name=data.get("nombre_completo"),
+                    RUT=data.get("rut").replace(".", "").replace("-", "").upper(),
+                    email=data.get("email"),
+                    is_student=0,
+                )
+                for token in data.getlist("tokens"):
+                    token_array = token.split("-")
+                    new_token = TokenID(RUT=person, RFIDCode=token_array[0], is_token_enabled=token_array[1] == "true")
+                    new_token.save(force_insert=True)
+                for group_id in data.getlist("groups"):
+                    group = Group.objects.get(id=group_id)
+                    person.groups.add(group)
+
+                for zone_id in data.getlist("zones"):
+                    new_group = Group.objects.get_or_create(
+                        name=f"Grupo usuario {person.id}",
+                        description="Grupo personal",
+                        is_personal=True,
+                    )[0]
+                    zone = Zone.objects.get(id=zone_id)
+                    GroupHasAccessToZone.objects.get_or_create(zone=zone, group=new_group, is_active=True)
+                    person.groups.add(new_group)
+                return HttpResponseRedirect("/persons")
+        except IntegrityError as e:
+            print(repr(e))
+
+    groups = Group.objects.filter(is_personal=False)
+    zones = Zone.objects.all()
+    return render(request, "accesos/create_person.html", {"groups": groups, "zones": zones})
+
 
 @login_required
 def admin_group(request):
@@ -148,6 +188,37 @@ def admin_group(request):
 
 
 @login_required
+def create_group(request):
+    if request.method == "POST":
+        data = request.POST
+        print("data: ", data)
+        try:
+            with transaction.atomic():
+                group = Group.objects.create(
+                    name=data.get("nombre_grupo"),
+                    description=data.get("descripcion"),
+                    expiration_date=data.get("expiration_date") if data.get("expiration_date") else None,
+                )
+
+                for zone_id in data.getlist("zones"):
+                    zone = Zone.objects.get(id=zone_id)
+                    GroupHasAccessToZone.objects.create(zone=zone, group=group, is_active=True)
+                    group.zones.add(zone)
+
+                for person_id in data.getlist("persons"):
+                    person = Person.objects.get(id=person_id)
+                    person.groups.add(group)
+
+            return HttpResponseRedirect("/groups")
+        except IntegrityError as e:
+            print(repr(e))
+
+    persons = Person.objects.order_by("name").all()
+    zones = Zone.objects.all()
+
+    return render(request, "accesos/create_group.html", {"persons": persons, "zones": zones})
+
+@login_required
 def admin_zone(request):
     pag = int(request.GET.get("page", 1))
 
@@ -184,6 +255,28 @@ def admin_zone(request):
         paginamiento = {"actual": pag, "total_pages": total_pages}
         dicc = {"zones": zone_data, "paginamiento": paginamiento, "search": search}
         return render(request, "accesos/admin_zone.html", dicc)
+
+
+@login_required
+def create_zone(request):
+    if request.method == "POST":
+        data = request.POST
+        print("data: ", data)
+        try:
+            with transaction.atomic():
+                zone = Zone.objects.create(name=data.get("nombre_zona"), description=data.get("descripcion"))
+
+                for access_id in data.getlist("accesses"):
+                    access = Access.objects.get(id=access_id)
+                    access.zone = zone
+                    access.save()
+
+            return HttpResponseRedirect("/zones")
+        except IntegrityError as e:
+            print(repr(e))
+
+    accesses = Access.objects.all()
+    return render(request, "accesos/create_zone.html", {"accesses": accesses})
 
 
 @login_required
@@ -234,3 +327,17 @@ def admin_access(request):
         paginamiento = {"actual": pag, "total_pages": total_pages}
         dicc = {"accesses": access_data, "paginamiento": paginamiento, "search": search}
         return render(request, "accesos/admin_access.html", dicc)
+
+
+@login_required
+def create_access(request):
+    if request.method == "POST":
+        data = request.POST
+        print("data: ", data)
+        try:
+            with transaction.atomic():
+                Access.objects.create(name=data.get("nombre"), description=data.get("descripcion"), access_code=data.get("access_code"))
+            return HttpResponseRedirect("/access")
+        except IntegrityError as e:
+            print(repr(e))
+    return render(request, "accesos/create_access.html")
