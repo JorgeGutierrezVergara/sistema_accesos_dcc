@@ -32,7 +32,7 @@ def index(request):
         print("data: ", data)
         if data.update:
             # update_api()
-            return HttpResponseRedirect("/")
+            return HttpResponseRedirect("/accesos")
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
     last_log = LogUpdate.objects.all().last()
@@ -62,7 +62,7 @@ def admin_person(request, error=""):
         for _id in data.getlist("check_person"):
             Person.objects.get(id=_id).delete()
 
-        return HttpResponseRedirect("/persons")
+        return HttpResponseRedirect("/accesos/persons")
 
     if request.method == "GET":
         data = request.GET
@@ -167,11 +167,11 @@ def edit_person(request, id):
                     group_zone = GroupHasAccessToZone.objects.get(zone=zone_id, group=group)
                     group_zone.delete()
 
-                return HttpResponseRedirect("/persons")
+                return HttpResponseRedirect("/accesos/persons")
         except IntegrityError as e:
             # TODO: manage error
             print(f"{e=}")
-            return HttpResponseRedirect("/persons")
+            return HttpResponseRedirect("/accesos/persons")
 
     tokens = TokenID.objects.filter(RUT=person[0])
     groups = groups = Group.objects.filter(is_personal=False)
@@ -211,7 +211,7 @@ def create_person(request):
                     zone = Zone.objects.get(id=zone_id)
                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=new_group, is_active=True)
                     person.groups.add(new_group)
-                return HttpResponseRedirect("/persons")
+                return HttpResponseRedirect("/accesos/persons")
         except IntegrityError as e:
             print(repr(e))
 
@@ -230,7 +230,7 @@ def admin_group(request):
         for _id in data.getlist("check_group"):
             Group.objects.get(id=_id).delete()
 
-        return HttpResponseRedirect("/groups")
+        return HttpResponseRedirect("/accesos/groups")
 
     if request.method == "GET":
         data = request.GET
@@ -298,7 +298,7 @@ def edit_group(request, id):
                     group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
                     group_zone.delete()
 
-                return HttpResponseRedirect("/groups")
+                return HttpResponseRedirect("/accesos/groups")
         except IntegrityError as e:
             print(repr(e))
 
@@ -330,7 +330,7 @@ def create_group(request):
                     person = Person.objects.get(id=person_id)
                     person.groups.add(group)
 
-            return HttpResponseRedirect("/groups")
+            return HttpResponseRedirect("/accesos/groups")
         except IntegrityError as e:
             print(repr(e))
 
@@ -350,7 +350,7 @@ def admin_zone(request):
         for _id in data.getlist("check_zone"):
             Zone.objects.get(id=_id).delete()
 
-        return HttpResponseRedirect("/zones")
+        return HttpResponseRedirect("/accesos/zones")
 
     if request.method == "GET":
         data = request.GET
@@ -400,7 +400,7 @@ def edit_zone(request, id):
                     access = Access.objects.get(id=_id)
                     zone[0].access_set.remove(access)
 
-                return HttpResponseRedirect("/zones")
+                return HttpResponseRedirect("/accesos/zones")
         except IntegrityError as e:
             print(repr(e))
 
@@ -423,7 +423,7 @@ def create_zone(request):
                     access.zone = zone
                     access.save()
 
-            return HttpResponseRedirect("/zones")
+            return HttpResponseRedirect("/accesos/zones")
         except IntegrityError as e:
             print(repr(e))
 
@@ -442,7 +442,7 @@ def admin_access(request):
         for _id in data.getlist("check_access"):
             Access.objects.get(id=_id).delete()
 
-        return HttpResponseRedirect("/access")
+        return HttpResponseRedirect("/accesos/access")
 
     if request.method == "GET":
         data = request.GET
@@ -497,7 +497,7 @@ def edit_access(request, id):
                 if data.get("access_code"):
                     access.update(access_code=data.get("access_code"))
 
-                return HttpResponseRedirect("/access")
+                return HttpResponseRedirect("/accesos/access")
         except IntegrityError as e:
             print(repr(e))
 
@@ -513,7 +513,7 @@ def create_access(request):
         try:
             with transaction.atomic():
                 Access.objects.create(name=data.get("nombre"), description=data.get("descripcion"), access_code=data.get("access_code"))
-            return HttpResponseRedirect("/access")
+            return HttpResponseRedirect("/accesos/access")
         except IntegrityError as e:
             print(repr(e))
     return render(request, "accesos/create_access.html")
