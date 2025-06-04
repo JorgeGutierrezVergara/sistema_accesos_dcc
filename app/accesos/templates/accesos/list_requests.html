@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Solicitudes</h2>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Código RFID</th>
+        <th>Motivo de la visita</th>
+        <th>Estado</th>
+        <th>Fecha de la Solicitud</th>
+        {% if perms.accesos.change_request or perms.accesos.delete_request %}
+          <th>Acciones</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in requests %}
+      <tr>
+        <td>{{ req.person.name }}</td>
+        <td>{{ req.token.RFIDCode }}</td>
+        <td>{{ req.visit_reason }}</td>
+        <td>{{ req.status }}</td>
+        <td>{{ req.create_at|date:"Y-m-d H:i" }}</td>
+        {% if req.status == 'pendiente' %}
+        <td>
+          {% if perms.accesos.change_request %}
+            <a href="{% url 'accesos:accept_request' req.id %}" class="btn btn-success btn-sm">Aceptar</a>
+          {% endif %}
+          {% if perms.accesos.delete_request %}
+            <a href="{% url 'accesos:reject_request' req.id %}" class="btn btn-danger btn-sm">Rechazar</a>
+          {% endif %}
+        </td>
+        {% else %}
+        <td>—</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6">No hay solicitudes.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

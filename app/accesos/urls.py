@@ -23,4 +23,8 @@ urlpatterns = [
     path("access", views.admin_access, name="admin_access"),
     path("access/<int:id>", views.edit_access, name="edit_access"),
     path("access/add", views.create_access, name="create_access"),
+    path('request/create', views.create_request, name='create_request'), # CAMbiar url
+    path('requests/', views.list_requests, name='list_requests'),
+    path('requests/<int:request_id>/accept/', views.accept_request, name='accept_request'),
+    path('requests/<int:request_id>/reject/', views.reject_request, name='reject_request'),
 ]

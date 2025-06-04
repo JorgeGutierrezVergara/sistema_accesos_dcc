@@ -14,6 +14,7 @@ from .models import (
     Student,
     TokenID,
     Zone,
+    Request,
 )
 
 
@@ -117,3 +118,9 @@ class ProgramaAdmin(admin.ModelAdmin):
         "mufasa_id",
     )
     search_fields = ("nombre",)
+
+@admin.register(Request)
+class RequestAdmin(admin.ModelAdmin):
+     list_display = ("person", "token", "visit_reason", "status", "create_at")
+     search_fields = ("person__name", "token__RFIDCode", "visit_reason")
+     list_filter = ("status", "create_at")

@@ -3,15 +3,15 @@ from django.views.generic import CreateView, TemplateView
 
 from datetime import datetime
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.template.defaultfilters import slugify
 
-from .forms import PersonForm, ZoneForm
-from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone
+from .forms import PersonForm, ZoneForm, RequestForm
+from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone, Request
 
 class IndexView(TemplateView):
     template_name = "accesos/index.html"
@@ -517,3 +517,54 @@ def create_access(request):
         except IntegrityError as e:
             print(repr(e))
     return render(request, "accesos/create_access.html")
+
+@login_required
+def create_request(request):
+    if request.method == 'POST':
+        form = RequestForm(request.POST)
+        if form.is_valid():
+            # Crear persona nueva
+            person = Person.objects.create(
+                name=form.cleaned_data['person_name'],
+                RUT=form.cleaned_data['rut'],
+                email=form.cleaned_data['email'],
+                is_student=False
+            )
+
+            # Crear token nuevo
+            token = TokenID.objects.create(
+                RUT=person,
+                RFIDCode=form.cleaned_data['rfid_code'],
+                is_token_enabled=False
+            )
+
+            # Crear solicitud
+            Request.objects.create(
+                person=person,
+                token=token,
+                visit_reason=form.cleaned_data['visit_reason']
+            )
+            return HttpResponseRedirect("/accesos")
+
+    else:
+        form = RequestForm()
+    return render(request, 'accesos/create_request.html', {'form': form})
+
+
+@login_required
+def list_requests(request):
+    requests = Request.objects.all().order_by('-create_at')
+    return render(request, 'accesos/list_requests.html', {'requests': requests})
+
+@permission_required('accesos.change_request')
+def accept_request(request, request_id):
+    req = get_object_or_404(Request, id=request_id)
+    req.status = 'aceptada'
+    req.save()
+    return redirect('accesos:list_requests')
+
+@permission_required('accesos.delete_request')
+def reject_request(request, request_id):
+    req = get_object_or_404(Request, id=request_id)
+    req.delete()
+    return redirect('accesos:list_requests')
