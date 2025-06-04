@@ -523,44 +523,47 @@ def create_request(request):
     if request.method == 'POST':
         form = RequestForm(request.POST)
         if form.is_valid():
-            # Crear persona nueva
-            person = Person.objects.create(
-                name=form.cleaned_data['person_name'],
-                RUT=form.cleaned_data['rut'],
-                email=form.cleaned_data['email'],
-                is_student=False
-            )
-
-            # Crear token nuevo
-            token = TokenID.objects.create(
-                RUT=person,
-                RFIDCode=form.cleaned_data['rfid_code'],
-                is_token_enabled=False
-            )
-
-            # Crear solicitud
             Request.objects.create(
-                person=person,
-                token=token,
-                visit_reason=form.cleaned_data['visit_reason']
+                person_name=form.cleaned_data['person_name'],
+                person_rut=form.cleaned_data['rut'],
+                person_email=form.cleaned_data['email'],
+                rfid_code=form.cleaned_data['rfid_code'],
+                visit_reason=form.cleaned_data['visit_reason'],
+                status='pendiente'
             )
-            return HttpResponseRedirect("/accesos")
-
+            return redirect('accesos:list_requests')
     else:
         form = RequestForm()
     return render(request, 'accesos/create_request.html', {'form': form})
 
-
 @login_required
 def list_requests(request):
-    requests = Request.objects.all().order_by('-create_at')
+    requests = Request.objects.all().order_by('-created_at')
     return render(request, 'accesos/list_requests.html', {'requests': requests})
 
 @permission_required('accesos.change_request')
 def accept_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
+
+    # Crear persona
+    person = Person.objects.create(
+        name=req.person_name,
+        RUT=req.person_rut.replace(".", "").replace("-", "").upper(),
+        email=req.person_email,
+        is_student=False
+    )
+
+    # Crear token
+    TokenID.objects.create(
+        RUT=person,
+        RFIDCode=req.rfid_code,
+        is_token_enabled=True
+    )
+
+    # Actualizar estado
     req.status = 'aceptada'
     req.save()
+
     return redirect('accesos:list_requests')
 
 @permission_required('accesos.delete_request')

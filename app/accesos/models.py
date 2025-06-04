@@ -164,11 +164,12 @@ class Programa(BaseModel):
     nombre = models.CharField(max_length=254, default="", verbose_name="Nombre del programa")
     mufasa_id = models.CharField(max_length=254, blank=True, null=True, unique=True, verbose_name="Identificador externo")
 
+
 class Request(models.Model):
-    person = models.ForeignKey(Person, on_delete=models.CASCADE)
-    token = models.ForeignKey(TokenID, on_delete=models.CASCADE)
-    # person = models.ForeignKey('Person', on_delete=models.CASCADE)
-    # token = models.ForeignKey('TokenID', on_delete=models.CASCADE)
+    person_name = models.CharField(max_length=100)
+    person_rut = models.CharField(max_length=12)
+    person_email = models.EmailField(blank=True)
+    rfid_code = models.CharField(max_length=50)
     visit_reason = models.TextField(blank=True)
-    create_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, default='pendiente')  # o usar choices
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, default='pendiente')

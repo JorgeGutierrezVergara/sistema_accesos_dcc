@@ -8,6 +8,7 @@
     <thead>
       <tr>
         <th>Nombre</th>
+        <th>RUT</th>
         <th>Código RFID</th>
         <th>Motivo de la visita</th>
         <th>Estado</th>
@@ -20,11 +21,12 @@
     <tbody>
       {% for req in requests %}
       <tr>
-        <td>{{ req.person.name }}</td>
-        <td>{{ req.token.RFIDCode }}</td>
+        <td>{{ req.person_name }}</td>
+        <td>{{ req.person_rut }}</td>
+        <td>{{ req.rfid_code }}</td>
         <td>{{ req.visit_reason }}</td>
         <td>{{ req.status }}</td>
-        <td>{{ req.create_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
         {% if req.status == 'pendiente' %}
         <td>
           {% if perms.accesos.change_request %}
