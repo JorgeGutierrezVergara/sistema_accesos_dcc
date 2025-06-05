@@ -119,12 +119,6 @@ class ProgramaAdmin(admin.ModelAdmin):
     )
     search_fields = ("nombre",)
 
-# @admin.register(Request)
-# class RequestAdmin(admin.ModelAdmin):
-#      list_display = ("person_name", "person_rut", "person_email", "rfid_code", "visit_reason", "status", "created_at")
-#      search_fields = ("person__name", "token__RFIDCode", "visit_reason")
-#      list_filter = ("status", "created_at")
-
 @admin.register(Request)
 class RequestAdmin(admin.ModelAdmin):
     list_display = (
