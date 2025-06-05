@@ -7,9 +7,6 @@ class Command(BaseCommand):
     help = "Carga los datos de _fixtures/accesos.json y _fixtures/cards.json en la base de datos"
 
     def handle(self, *args, **options):
-        TokenID.objects.all().delete()
-        Person.objects.all().delete()
-
         self.stdout.write(self.style.NOTICE("Cargando datos de _fixtures/accesos.json..."))
         with open('_fixtures/accesos.json', 'r', encoding='utf-8') as file:
             persons = json.load(file)
@@ -25,7 +22,8 @@ class Command(BaseCommand):
                     split_rut[i] = int(split_rut[i]) * serie[i % len(serie)]
                 total = sum(split_rut)
                 dv = 11 - (total % 11) 
-                rut = f"{person_rut}-{dv if dv < 10 else 'K' if dv == 10 else 0}"
+                rut = f"{person_rut}{dv if dv < 10 else 'K' if dv == 10 else 0}"
+
                 
                 Person.objects.create(
                     RUT=rut,
