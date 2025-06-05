@@ -4,10 +4,12 @@
 
 {% block content %}
 
-    <h1>Control accesos 2</h1>
+    <h1>Control accesos</h1>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:home' %}'">Inicio</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_person' %}'">Administrar Personas</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_group' %}'">Administrar Grupos</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_zone' %}'">Administrar Zonas</button>
     <button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_access' %}'">Administrar Accesos</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:create_request' %}'">Solicitud de Visita</button>
+    <button class="btn btn-primary" onclick="location.href='{% url 'accesos:list_requests' %}'">Administrar Solicitudes</button>
 {% endblock content %}
