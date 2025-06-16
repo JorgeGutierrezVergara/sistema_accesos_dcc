@@ -238,3 +238,5 @@ UCAMPUS_USERNAME = get_env_variable("UCAMPUS_USERNAME")
 UCAMPUS_PASSWORD = get_env_variable("UCAMPUS_PASSWORD")
 MUFASA_URL = get_env_variable("MUFASA_URL")
 MUFASA_TOKEN = get_env_variable("MUFASA_TOKEN")
+
+AMOUNT_ROWS = int(get_env_variable("AMOUNT_ROWS", 25))

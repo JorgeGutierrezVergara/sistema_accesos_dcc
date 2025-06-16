@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %}
+    <title>Crear acceso</title>
+{% endblock title %}
+
+{% block content %}
+<button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_access' %}'">Volver</button>
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Crear Acceso</h1>
+            <fieldset class="border p-5">
+                <form name="create_access_form"
+                      action=""
+                      method="post"
+                      onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <div class="col-6">
+                        <label for="nombre">
+                            Nombre <span style="color: red;">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               name="nombre"
+                               id="nombre"
+                               value=""
+                               required />
+                    </div>
+                    <div class="col-6 my-4">
+                        <label for="access_code">
+                            Código Acceso <span style="color: red;">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               name="access_code"
+                               id="access_code"
+                               value="" />
+                    </div>
+                    <div class="col-6 my-4"
+                        <label for="descripcion">Descripción</label>
+                        <textarea class="form-control"
+                                  name="descripcion"
+                                  id="descripcion"
+                                  value=""
+                                  rows="3"></textarea>
+                    </div>
+                    <!--
+            <div class= "col-6 my-4">
+            <label for="zona">Zona</label>
+            <select class="form-select" id="zona" name="zona">
+                <option value="">Seleccione una opción</option>
+                <option value="test">test</option>
+            </select>
+            </div>
+            -->
+                    <div class="btn-group">
+                        <div>
+                            <button type="submit" id="btn_save" class="btn btn-success">Guardar Cambios</button>
+                        </div>
+                        <div class="mx-3">
+                            <button onclick="location.href='{% url 'accesos:admin_access' %}'"
+                                    type="button"
+                                    id="btn_descartar"
+                                    class="btn btn-danger">Descartar Cambios</button>
+                        </div>
+                    </div>
+                </form>
+            </fieldset>
+        </div>
+    </div>
+    <script>
+    function validateForm() {
+        let f = document.forms["create_access_form"];
+        let nombre = f["nombre"].value;
+        let access_code = f["access_code"].value;
+        let descripcion = f["descripcion"].value;
+        if (nombre == "") {
+          alert("Campo 'Nombre' es obligatorio.");
+          return false;
+        }
+
+        if (access_code == "") {
+            alert("Campo 'Código Acceso' es obligatorio.");
+            return false;
+        }
+        return true;
+      }
+    </script>
+    
+{% endblock content %}
