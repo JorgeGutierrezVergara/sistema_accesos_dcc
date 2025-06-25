@@ -10,6 +10,8 @@ from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required, permission_required
 from django.template.defaultfilters import slugify
 
+from core.utils import update_api
+
 from .forms import PersonForm, ZoneForm, RequestForm
 from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone, Request
 
@@ -31,7 +33,7 @@ def index(request):
         data = request.POST
         print("data: ", data)
         if data.update:
-            # update_api()
+            update_api()
             return HttpResponseRedirect("/accesos/home")
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
