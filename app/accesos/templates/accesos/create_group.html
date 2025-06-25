@@ -154,7 +154,7 @@
                 </form>
             </fieldset>
 
-            <!-- Modal Personas actualizado -->
+            <!-- Modal Personas actualizado con selección click-toggle -->
             <div class="modal" id="modal_persons">
               <div class="modal-dialog">
                 <div class="modal-content">
@@ -170,7 +170,7 @@
                       type="text"
                       id="search_person"
                       class="form-control mb-2"
-                      placeholder="Buscar persona..."
+                      placeholder="Buscar por nombre o RUT..."
                       oninput="filterPersons()"
                     />
                     <select
@@ -180,7 +180,7 @@
                       size="8"
                     >
                       {% for person in persons %}
-                        <option value="{{ person.id }}">{{ person.name }}</option>
+                        <option value="{{ person.id }}" data-rut="{{ person.RUT }}">{{ person.name }}</option>
                       {% endfor %}
                     </select>
                   </div>
@@ -234,14 +234,28 @@
 
     <!-- Scripts personalizados -->
     <script>
+      // Filtrar por nombre o RUT
       function filterPersons() {
         const filtro = document.getElementById('search_person').value.toLowerCase();
         const select = document.getElementById('select_person');
         Array.from(select.options).forEach(opt => {
-          const texto = opt.text.toLowerCase();
-          opt.style.display = texto.includes(filtro) ? '' : 'none';
+          const nombre = opt.text.toLowerCase();
+          const rut = (opt.dataset.rut || '').toLowerCase();
+          opt.style.display = (nombre.includes(filtro) || rut.includes(filtro)) ? '' : 'none';
         });
       }
+
+      // Permitir seleccionar/desseleccionar con click sin CTRL
+      document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('select_person');
+        select.addEventListener('mousedown', e => {
+          e.preventDefault();
+          const option = e.target;
+          if (option.tagName === 'OPTION') {
+            option.selected = !option.selected;
+          }
+        });
+      });
 
       function add_person() {
         const select = document.getElementById('select_person');
@@ -275,10 +289,8 @@
       function deletePerson() {
         document.querySelectorAll('.person-checkbox:checked').forEach(cb => {
           const id = cb.value;
-          const tr = document.getElementById(`row_person_${id}`);
-          if (tr) tr.remove();
-          const h = document.getElementById(`hidden_person_${id}`);
-          if (h) h.remove();
+          document.getElementById(`row_person_${id}`)?.remove();
+          document.getElementById(`hidden_person_${id}`)?.remove();
         });
       }
 
@@ -286,27 +298,38 @@
         document.querySelectorAll('.person-checkbox').forEach(cb => cb.checked = master.checked);
       }
 
-      // Zonas scripts unchanged...
       function select_all_zones(source) {
         document.querySelectorAll('input[name="check_zone"]').forEach(cb => cb.checked = source.checked);
       }
       function add_zone() {
-        /* ... tu código existente para zonas ... */
+        const select = document.getElementById('select_zone');
+        const id = select.value;
+        if (!id || document.getElementById(`row_zone_${id}`)) return;
+        const opt = select.options[select.selectedIndex];
+        const tr = document.createElement('tr');
+        tr.id = `row_zone_${id}`;
+        tr.innerHTML = `<td>${opt.text}</td><td>${opt.dataset.description}</td><td class="text-center"><input type="checkbox" class="zone-checkbox" value="${id}"/></td>`;
+        document.getElementById('tbody_zone').appendChild(tr);
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden'; hidden.name = 'zones'; hidden.value = id; hidden.id = `hidden_zone_${id}`;
+        document.getElementById('hiddenform').appendChild(hidden);
       }
+
       function deleteZone() {
-        /* ... tu código existente para zonas ... */
+        document.querySelectorAll('.zone-checkbox:checked').forEach(cb => {
+          document.getElementById(`row_zone_${cb.value}`)?.remove();
+          document.getElementById(`hidden_zone_${cb.value}`)?.remove();
+        });
       }
 
       function validateForm() {
-        const f = document.forms['create_group_form'];
-        if (!f['nombre_grupo'].value) {
+        if (!document.forms['create_group_form']['nombre_grupo'].value) {
           alert("Campo 'Nombre Grupo' es obligatorio.");
           return false;
         }
         return true;
       }
 
-      // Hover effects
       ['btn_person','btn_delete_person','btn_zone','btn_delete_zone'].forEach(id => {
         const button = document.getElementById(id);
         button.addEventListener('mouseenter', () => button.classList.add('active'));
