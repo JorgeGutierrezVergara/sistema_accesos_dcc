@@ -43,12 +43,16 @@ class Person(BaseModel):
     is_local = models.BooleanField(default=True)
     groups = models.ManyToManyField(Group, through="PersonBelongsToGroup")
     slug_name = models.CharField(max_length=100, blank=True)
-
+    expiration_date = models.DateField(null=True)
+    
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
         super().save(*args, **kwargs)
 
-
+    @property
+    def is_expired(self):
+        today = date.today()
+        return self.expiration_date and self.expiration_date < today
 class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
