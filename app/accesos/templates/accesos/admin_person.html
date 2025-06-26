@@ -41,6 +41,7 @@
                         <th scope="col">Nombre</th>
                         <th scope="col">RUT</th>
                         <th scope="col">Fuente</th>
+                        <th scope="col">Expira</th>
                         <th class="text-center" scope="col">
                             Seleccionar
                             <input class="form-check-input mx-1"
@@ -70,6 +71,13 @@
                                         <img src="{% static "logo_ucampus.png" %}" width="24px" />
                                     </td>
                                 {% endif %}
+                                <td>
+                                    {% if p.expiration_date %}
+                                        {{ p.expiration_date|date:"Y-m-d" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
                                 <td class="text-center">
                                     <input class="form-check-input"
                                            type="checkbox"

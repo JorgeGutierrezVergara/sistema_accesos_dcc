@@ -128,7 +128,9 @@ def edit_person(request, id):
                 email = data.get("email")
                 if email or email == "":
                     person.update(email=email)
-
+                expiration_date = data.get("expiration_date")
+                if expiration_date or expiration_date == "":
+                    person.update(expiration_date=expiration_date or None)
                 for _id in data.getlist("deleted_tokens"):
                     token = TokenID.objects.get(id=_id)
                     token.delete()
@@ -188,11 +190,13 @@ def create_person(request):
         print("data: ", data)
         try:
             with transaction.atomic():
+                expiration_date = data.get("expiration_date") or None
                 person = Person.objects.create(
                     name=data.get("nombre_completo"),
                     RUT=data.get("rut").replace(".", "").replace("-", "").upper(),
                     email=data.get("email"),
                     is_student=0,
+                    expiration_date=expiration_date,
                 )
                 for token in data.getlist("tokens"):
                     token_array = token.split("-")
