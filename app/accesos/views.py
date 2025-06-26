@@ -6,8 +6,9 @@ from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.contrib.auth.decorators import login_required, permission_required
+from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import slugify
 
 from .forms import PersonForm, ZoneForm, RequestForm
@@ -629,3 +630,41 @@ def reject_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
     req.delete()
     return redirect('accesos:list_requests')
+
+
+@csrf_exempt
+def check_access(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Only POST allowed'}, status=405)
+
+    rfid_code = request.POST.get('card_id')
+    zone_id = request.POST.get('zone_id')
+
+    if not rfid_code or not zone_id:
+        return JsonResponse({'error': 'Missing card_id or zone_id'}, status=400)
+
+    try:
+        token = TokenID.objects.select_related('RUT').get(RFIDCode=rfid_code, is_token_enabled=True)
+    except TokenID.DoesNotExist:
+        return JsonResponse({'access': False, 'reason': 'Invalid or disabled token'}, status=404)
+
+    try:
+        zone = Zone.objects.get(id=zone_id)
+    except Zone.DoesNotExist:
+        return JsonResponse({'access': False, 'reason': 'Zone not found'}, status=404)
+
+    # Recorremos los grupos del usuario
+    for group in token.RUT.groups.all():
+        if group.is_expired:
+            continue
+
+        has_access = GroupHasAccessToZone.objects.filter(
+            group=group,
+            zone=zone,
+            is_active=True
+        ).exists()
+
+        if has_access:
+            return JsonResponse({'access': True})
+
+    return JsonResponse({'access': False, 'reason': 'No active group with access to zone'})
