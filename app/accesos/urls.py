@@ -8,7 +8,7 @@ from . import views
 app_name = "accesos"
 
 urlpatterns = [
-    path("", IndexView.as_view(), name="index"),
+    path("", views.index, name="home"),
     path("zone/create/", ZoneCreateView.as_view(), name="zone_create"),
     path("home", views.index, name="home"),
     path("persons", views.admin_person, name="admin_person"),
