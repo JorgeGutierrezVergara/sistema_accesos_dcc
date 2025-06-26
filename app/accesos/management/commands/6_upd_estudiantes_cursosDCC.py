@@ -36,7 +36,7 @@ class Command(BaseCommand):
             persona = personas[0]
             nombre = f"{persona.get('nombre1', '')} {persona.get('nombre2', '')} {persona.get('apellido1', '')} {persona.get('apellido2', '')}".strip()
             email = persona.get("email", f"{persona['rut']}@sinemail.cl")
-            rut_alumno = persona["rut"]
+            rut_alumno = str(persona["rut"])
             split_rut = list(rut_alumno)
             split_rut.reverse()
             serie = [2,3,4,5,6,7]
@@ -47,7 +47,7 @@ class Command(BaseCommand):
             rut_final = f"{rut_alumno}{dv if dv < 10 else 'K' if dv == 10 else 0}"
 
             estudiante, created = Student.objects.update_or_create(
-                RUT=str(rut_final),
+                RUT=rut_final,
                 defaults={
                     "name": nombre.title(),
                     "email": email.lower(),
