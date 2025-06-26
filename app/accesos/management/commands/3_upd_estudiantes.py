@@ -40,9 +40,18 @@ class Command(BaseCommand):
             nombre = f"{persona.get('nombre1', '')} {persona.get('nombre2', '')} {persona.get('apellido1', '')} {persona.get('apellido2', '')}".strip()
             email = persona.get("email", f"{persona['rut']}@sinemail.cl")
             print(f"Actualizando estudiante: {nombre} ({persona['rut']})")
-            rut_alumno = persona["rut"]
+            rut_alumno = str(persona["rut"])
+            split_rut = list(rut_alumno)
+            split_rut.reverse()
+            serie = [2,3,4,5,6,7]
+            for i in range(len(split_rut)):
+                split_rut[i] = int(split_rut[i]) * serie[i % len(serie)]
+            total = sum(split_rut)
+            dv = 11 - (total % 11) 
+            rut_final = f"{rut_alumno}{dv if dv < 10 else 'K' if dv == 10 else 0}"
+
             estudiante, created = Student.objects.update_or_create(
-                RUT=str(rut_alumno),
+                RUT=rut_final,
                 defaults={
                     "name": nombre.title(),
                     "email": email.lower(),
