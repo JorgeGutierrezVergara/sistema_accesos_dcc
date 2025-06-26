@@ -43,7 +43,8 @@ class Person(BaseModel):
     is_local = models.BooleanField(default=True)
     groups = models.ManyToManyField(Group, through="PersonBelongsToGroup")
     slug_name = models.CharField(max_length=100, blank=True)
-    expiration_date = models.DateField(null=True)
+    expiration_date = models.DateField(null=True, blank=True)
+
     
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
