@@ -58,6 +58,16 @@ class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
 
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from accesos.models import Group, PersonBelongsToGroup  # Importación local para evitar problemas de dependencias circulares
+        try:
+            group, _ = Group.objects.get_or_create(name="Estudiantes DCC", defaults={"description": "Grupo de estudiantes regulares con codigo DCC o algun curso DCC"})
+            PersonBelongsToGroup.objects.get_or_create(person=self, group=group)
+        except Exception as e:
+            # Puedes loggear el error si lo deseas
+            pass
+
 
 class TokenID(BaseModel):
     RUT = models.ForeignKey(Person, on_delete=models.CASCADE)
