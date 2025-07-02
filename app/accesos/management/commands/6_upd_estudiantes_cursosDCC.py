@@ -52,7 +52,7 @@ class Command(BaseCommand):
                     "name": nombre.title(),
                     "email": email.lower(),
                     "is_student": 1,
-                    "is_local": True,
+                    "is_local": False,
                     "is_regular": True,
                     "is_DCC": True,
                     "slug_name": slugify(nombre),

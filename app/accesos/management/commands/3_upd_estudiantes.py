@@ -21,6 +21,7 @@ class Command(BaseCommand):
         id_programas = list(map(int, programas.values_list("mufasa_id", flat=True)))
 
         # Obtener alumnos del periodo actual
+        # El endpoint retorna una lista de estudiantes activos para un cierto período con sus carreras asociadas
         carreras_alumnos = get_mufasa_data("/carreras_alumnos")
 
         ruts_alumnos = set()
@@ -56,7 +57,7 @@ class Command(BaseCommand):
                     "name": nombre.title(),
                     "email": email.lower(),
                     "is_student": 1,
-                    "is_local": True,
+                    "is_local": False,
                     "is_regular": True,
                     "is_DCC": True,
                     "slug_name": slugify(nombre),
