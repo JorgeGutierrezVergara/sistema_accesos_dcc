@@ -60,10 +60,15 @@ class Student(Person):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        from accesos.models import Group, PersonBelongsToGroup  # Importación local para evitar problemas de dependencias circulares
+        from accesos.models import Group, PersonBelongsToGroup, GroupHasAccessToZone, Zone  # Importación local para evitar problemas de dependencias circulares
         try:
             group, _ = Group.objects.get_or_create(name="Estudiantes DCC", defaults={"description": "Grupo de estudiantes regulares con codigo DCC o algun curso DCC"})
             PersonBelongsToGroup.objects.get_or_create(person=self, group=group)
+
+            zonas_deseadas = ["Zona edificio Norte", "Tercer piso poniente", "Segundo piso poniente"]
+            zonas = Zone.objects.filter(name__in=zonas_deseadas)
+            for zona in zonas:
+                GroupHasAccessToZone.objects.get_or_create(group=group, zone=zona, defaults={"is_active": True})
         except Exception as e:
             # Puedes loggear el error si lo deseas
             pass
