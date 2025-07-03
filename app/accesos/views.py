@@ -602,7 +602,7 @@ def list_requests(request):
     requests = Request.objects.all().order_by('-created_at')
     return render(request, 'accesos/list_requests.html', {'requests': requests})
 
-@permission_required('accesos.change_request')
+@login_required
 def accept_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
 
@@ -627,7 +627,7 @@ def accept_request(request, request_id):
 
     return redirect('accesos:list_requests')
 
-@permission_required('accesos.delete_request')
+@login_required
 def reject_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
     req.delete()
