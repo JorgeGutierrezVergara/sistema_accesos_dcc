@@ -6,9 +6,12 @@ from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.contrib.auth.decorators import login_required, permission_required
+from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import slugify
+
+from core.utils import update_api
 
 from .forms import PersonForm, ZoneForm, RequestForm
 from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone, Request
@@ -31,7 +34,7 @@ def index(request):
         data = request.POST
         print("data: ", data)
         if data.update:
-            # update_api()
+            update_api()
             return HttpResponseRedirect("/accesos/home")
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
@@ -128,7 +131,9 @@ def edit_person(request, id):
                 email = data.get("email")
                 if email or email == "":
                     person.update(email=email)
-
+                expiration_date = data.get("expiration_date")
+                if expiration_date or expiration_date == "":
+                    person.update(expiration_date=expiration_date or None)
                 for _id in data.getlist("deleted_tokens"):
                     token = TokenID.objects.get(id=_id)
                     token.delete()
@@ -188,11 +193,13 @@ def create_person(request):
         print("data: ", data)
         try:
             with transaction.atomic():
+                expiration_date = data.get("expiration_date") or None
                 person = Person.objects.create(
                     name=data.get("nombre_completo"),
                     RUT=data.get("rut").replace(".", "").replace("-", "").upper(),
                     email=data.get("email"),
                     is_student=0,
+                    expiration_date=expiration_date,
                 )
                 for token in data.getlist("tokens"):
                     token_array = token.split("-")
@@ -259,53 +266,107 @@ def admin_group(request):
         return render(request, "accesos/admin_group.html", dicc)
 
 
+# @login_required
+# def edit_group(request, id):
+#     group = Group.objects.filter(id=id)[0]
+#     if request.method == "POST":
+#         data = request.POST
+#         print("data: ", data)
+#         try:
+#             with transaction.atomic():
+#                 if name := data.get("group_name"):
+#                     group.nombre = name
+#                     group.slug_name = slugify(name)
+
+#                 group.descripcion = data.get("description")
+
+#                 if date := data.get("expiration_date"):
+#                     group.expiration_date = date
+#                 else:
+#                     group.expiration_date = None
+
+#                 group.save()
+
+#                 if added_persons := data.get("persons"):
+#                     for _id in added_persons.split(","):
+#                         person = Person.objects.get(id=_id)
+#                         group.person_set.add(person)
+
+#                 if deleted_persons := data.get("deleted_persons"):
+#                     for _id in deleted_persons.split(","):
+#                         person = Person.objects.get(id=_id)
+#                         group.person_set.remove(person)
+
+#                 for _id in data.getlist("zones"):
+#                     zone = Zone.objects.get(id=_id)
+#                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, is_active=True)
+
+#                 for _id in data.getlist("deleted_zones"):
+#                     group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
+#                     group_zone.delete()
+
+#                 return HttpResponseRedirect("/accesos/groups")
+#         except IntegrityError as e:
+#             print(repr(e))
+
+#     persons = Person.objects.order_by("name").all()
+#     zones = Zone.objects.all()
+#     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
+#     return render(request, "accesos/edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
+
 @login_required
 def edit_group(request, id):
-    group = Group.objects.filter(id=id)[0]
+    group = get_object_or_404(Group, id=id)
+
     if request.method == "POST":
         data = request.POST
-        print("data: ", data)
         try:
             with transaction.atomic():
                 if name := data.get("group_name"):
-                    group.nombre = name
+                    group.name = name
                     group.slug_name = slugify(name)
-
-                group.descripcion = data.get("description")
-
-                if date := data.get("expiration_date"):
-                    group.expiration_date = date
-                else:
-                    group.expiration_date = None
-
+                group.description = data.get("description", "")
+                group.expiration_date = data.get("expiration_date") or None
                 group.save()
 
-                if added_persons := data.get("persons"):
-                    for _id in added_persons.split(","):
-                        person = Person.objects.get(id=_id)
-                        group.person_set.add(person)
+                # Personas añadidas
+                for pid in data.getlist("persons"):
+                    person = Person.objects.get(id=pid)
+                    group.person_set.add(person)
+                # Personas eliminadas
+                for pid in data.getlist("deleted_persons"):
+                    person = Person.objects.get(id=pid)
+                    group.person_set.remove(person)
 
-                if deleted_persons := data.get("deleted_persons"):
-                    for _id in deleted_persons.split(","):
-                        person = Person.objects.get(id=_id)
-                        group.person_set.remove(person)
+                # Zonas añadidas
+                for zid in data.getlist("zones"):
+                    zone = Zone.objects.get(id=zid)
+                    GroupHasAccessToZone.objects.get_or_create(
+                        zone=zone, group=group, defaults={"is_active": True}
+                    )
+                # Zonas eliminadas
+                for zid in data.getlist("deleted_zones"):
+                    gz = GroupHasAccessToZone.objects.get(zone=zid, group=group)
+                    gz.delete()
 
-                for _id in data.getlist("zones"):
-                    zone = Zone.objects.get(id=_id)
-                    GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, is_active=True)
+            return redirect("accesos:admin_group")
 
-                for _id in data.getlist("deleted_zones"):
-                    group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
-                    group_zone.delete()
-
-                return HttpResponseRedirect("/accesos/groups")
         except IntegrityError as e:
-            print(repr(e))
+            pass
+            #messages.error(request, f"Ocurrió un error al guardar: {e}")
 
-    persons = Person.objects.order_by("name").all()
+    # GET: carga datos para el formulario
+    persons = Person.objects.order_by("name")
     zones = Zone.objects.all()
     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
-    return render(request, "accesos/edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
+
+    return render(request, "accesos/edit_group.html", {
+        "group": group,
+        "persons": persons,
+        "zones": zones,
+        "expiration_date": formattedDate,
+    })
+
 
 
 @login_required
@@ -541,7 +602,7 @@ def list_requests(request):
     requests = Request.objects.all().order_by('-created_at')
     return render(request, 'accesos/list_requests.html', {'requests': requests})
 
-@permission_required('accesos.change_request')
+@login_required
 def accept_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
 
@@ -566,8 +627,46 @@ def accept_request(request, request_id):
 
     return redirect('accesos:list_requests')
 
-@permission_required('accesos.delete_request')
+@login_required
 def reject_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
     req.delete()
     return redirect('accesos:list_requests')
+
+
+@csrf_exempt
+def check_access(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Only POST allowed'}, status=405)
+
+    rfid_code = request.POST.get('card_id')
+    zone_id = request.POST.get('zone_id')
+
+    if not rfid_code or not zone_id:
+        return JsonResponse({'error': 'Missing card_id or zone_id'}, status=400)
+
+    try:
+        token = TokenID.objects.select_related('RUT').get(RFIDCode=rfid_code, is_token_enabled=True)
+    except TokenID.DoesNotExist:
+        return JsonResponse({'access': False, 'reason': 'Invalid or disabled token'}, status=404)
+
+    try:
+        zone = Zone.objects.get(id=zone_id)
+    except Zone.DoesNotExist:
+        return JsonResponse({'access': False, 'reason': 'Zone not found'}, status=404)
+
+    # Recorremos los grupos del usuario
+    for group in token.RUT.groups.all():
+        if group.is_expired:
+            continue
+
+        has_access = GroupHasAccessToZone.objects.filter(
+            group=group,
+            zone=zone,
+            is_active=True
+        ).exists()
+
+        if has_access:
+            return JsonResponse({'access': True})
+
+    return JsonResponse({'access': False, 'reason': 'No active group with access to zone'})

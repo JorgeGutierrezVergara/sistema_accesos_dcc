@@ -7,7 +7,7 @@
 {% endblock title %}
 
 {% block content %}
-<button class="btn btn-primary" onclick="location.href='{% url 'accesos:admin_person' %}'">Volver</button>
+
     <div class="container-fluid">
         <div class="mx-5 my-4">
             <h1>Crear Persona</h1>
@@ -33,7 +33,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="form-group col-2">
+                                <div class="form-group col-4">
                                     <label for="rut">
                                         RUT <span style="color: red;">*</span> <span class="fst-italic fw-light">(Ej: 12.345.678-K)</span>
                                     </label>
@@ -47,6 +47,14 @@
                                 <div class="form-group col-4">
                                     <label for="email">Email</label>
                                     <input type="text" class="form-control" name="email" id="email" value="" />
+                                </div>
+                                 <div class="form-group col-4">
+                                    <label for="expiration_date">Fecha de expiración</label>
+                                    <input type="date"
+                                          class="form-control"
+                                          name="expiration_date"
+                                          id="expiration_date"
+                                          value="" />
                                 </div>
                             </div>
                         </div>
@@ -600,6 +608,7 @@ for(let i = 0 ; i < hoverableButtonIds.length ; i++){
     let nombre_completo = f["nombre_completo"].value;
     let rut = f["rut"].value;
     let email = f["email"].value;
+    let expiration_date = f["expiration_date"].value;
 
     if (nombre_completo == "") {
       alert("Campo 'Nombre Completo' es obligatorio.");

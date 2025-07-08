@@ -7,7 +7,7 @@
 {% endblock title %}
 
 {% block content %}
-<button class="btn btn-primary" onclick="location.href='{% url 'accesos:index' %}'">Volver</button>
+
 {% load static %}
 <div class="container-fluid">
     <div class="mx-5 my-4">
@@ -41,6 +41,7 @@
                         <th scope="col">Nombre</th>
                         <th scope="col">RUT</th>
                         <th scope="col">Fuente</th>
+                        <th scope="col">Expira</th>
                         <th class="text-center" scope="col">
                             Seleccionar
                             <input class="form-check-input mx-1"
@@ -67,9 +68,16 @@
                                     <td>Local</td>
                                 {% else %}
                                     <td>
-                                        <img src="{% static "logo_ucampus.png" %}" width="24px" />
+                                        <img src="{% static 'images/base/logo_ucampus.png' %}" width="24px" />
                                     </td>
                                 {% endif %}
+                                <td>
+                                    {% if p.expiration_date %}
+                                        {{ p.expiration_date|date:"Y-m-d" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
                                 <td class="text-center">
                                     <input class="form-check-input"
                                            type="checkbox"
