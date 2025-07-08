@@ -15,7 +15,6 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"Programas encontrados: {len(programas)}"))
 
-        # Si quieres guardar en la base de datos, descomenta y ajusta:
         for prog in programas:
             if prog["id_carrera"] in [41, 44]:
                 Programa.objects.update_or_create(
