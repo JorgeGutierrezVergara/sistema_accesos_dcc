@@ -19,8 +19,9 @@ urlpatterns = [
     path("cbvpolls/", include("cbvpolls.urls")),
     path("demo/", include("demo.urls")),
     path("info", infoView, name="info"),
+    path("", include("accesos.urls")),
     path("accesos/", include("accesos.urls")),
-    path("", include("api_cards.urls")),
+    path("api/v0", include("api_cards.urls")),
 ]
 
 if settings.DEBUG:
