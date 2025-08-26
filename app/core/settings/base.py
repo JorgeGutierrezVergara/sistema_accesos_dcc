@@ -161,7 +161,7 @@ ADMINS = [
 ]
 
 BASE_URL = get_env_variable("DJANGO_BASE_URL")
-
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
@@ -238,3 +238,5 @@ UCAMPUS_USERNAME = get_env_variable("UCAMPUS_USERNAME")
 UCAMPUS_PASSWORD = get_env_variable("UCAMPUS_PASSWORD")
 MUFASA_URL = get_env_variable("MUFASA_URL")
 MUFASA_TOKEN = get_env_variable("MUFASA_TOKEN")
+
+AMOUNT_ROWS = int(get_env_variable("AMOUNT_ROWS", 25))

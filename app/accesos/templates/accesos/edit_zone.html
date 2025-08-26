@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %}
+    <title>Editar Zona</title>
+{% endblock title %}
+
+{% block content %}
+
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Editar Zona: {{ zone.name }}</h1>
+            <fieldset class="border p-5">
+                <form name="edit_zone_form"
+                      action=""
+                      method="post"
+                      onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <h2>Administrar Información</h2>
+                    <div class="row">
+                        <div class="form-group col-6">
+                            <label for="zone_name">
+                                Nombre Zona <span style="color: red;">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="zone_name"
+                                   name="zone_name"
+                                   value="{{ zone.name }}" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-6">
+                            <label for="description">Descripción</label>
+                            <textarea rows="3" class="form-control" id="description" name="description">
+{{zone.description}}</textarea>
+                        </div>
+                    </div>
+                    <hr class="solid my-4" />
+                    <h2>Administrar Accesos</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_accesses"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_access"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold" role = "button"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Añadir Acceso</label>
+                            </div>
+                            <div style="display:inline-block"
+                                 id="btn_delete_access"
+                                 onClick="deleteAccess()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash" role = "button"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_accesses">
+                        <thead>
+                            <tr>
+                                <th scope="col">Acceso</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_accesses"
+                                           onClick="select_all_accesses(this)" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_accesses">
+                            {% for access in zone.access_set.all %}
+                                <tr id="check-access-{{ access.id }}-old">
+                                    <td id="check-access-{{ access.id }}">
+                                        <a href="{% url 'accesos:edit_access' id=access.id %}">{{ access.name }}</a>
+                                    </td>
+                                    <td class="text-center">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="check_access"
+                                               value="{{ access.id }}-old"
+                                               id="check_access_{{ forloop.counter }}" />
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <div class="btn-group">
+                        <div>
+                            <button type="submit" id="btn_save" class="btn btn-success">Guardar Cambios</button>
+                        </div>
+                        <div class="mx-3">
+                            <button onclick="location.href='{% url 'accesos:admin_zone' %}'"
+                                    type="button"
+                                    id="btn_descarar"
+                                    class="btn btn-danger">Descartar Cambios</button>
+                        </div>
+                    </div>
+                    <div id="hiddenform" hidden></div>
+                </form>
+            </fieldset>
+            <div class="modal" id="modal_accesses">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar acceso</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione el acceso que desea agregar</p>
+                            <select class="form-select"
+                                    id="select_access"
+                                    name="select_access"
+                                    onChange="show_msg('{{ zone.name }}')">
+                                <option value="" selected>Seleccione una opción</option>
+                                {% for access in accesses %}<option value="{{ access.id }}" name="{{ access.zone.name }}">{{ access.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div id="warning_msg" class="alert alert-danger mx-3" style="display:none"></div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onClick="add_access()"
+                                    data-bs-dismiss="modal">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+  function select_all_accesses(source) {
+    checkboxes = document.getElementsByName("check_access");
+    for (var i = 0, n = checkboxes.length; i < n; i++) {
+      checkboxes[i].checked = source.checked;
+    }
+  }
+
+  function add_access() {
+    let warning_msg = document.getElementById("warning_msg");
+    
+    select_access = document.getElementById("select_access");
+    /* Para obtener el valor */
+    id_access = select_access.value;
+    if (!id_access) {
+      return;
+    }
+    //alert(id_group)
+    /* Para obtener el texto */
+    const existingToken = document.getElementById(`check-access-${id_access}`);
+
+    if (existingToken) {
+      console.log("Access already assigned to this zone.");
+      return;
+    }
+    if (warning_msg.innerHTML != "" &&  warning_msg.innerHTML != "Acceso ya ha sido asignado a esta zona."){
+      //"<i class="fas fa-exclamation-triangle"></i>"
+      icon_warning = `<i class="fa fa-exclamation-triangle text-warning" title="Advertencia: Al guardar los cambios este acceso dejará de pertenecer a la zona previamente asignada."></i>`;
+    }
+    else{
+      icon_warning = "";
+    }
+
+    selected_access = select_access.options[select_access.selectedIndex].text;
+    console.log(selected_access);
+
+    tbody_access = document.getElementById("tbody_accesses");
+    new_row = document.createElement("tr");
+    new_row.id = `check-access-${id_access}-new`;
+    new_row.innerHTML = `<td id="check-access-${id_access}">
+              <a href="../accesss/${id_access}">${selected_access}</a> ${icon_warning}
+            </td>
+            <td class="text-center">
+              <input class="form-check-input" type="checkbox" name="check_access" value="${id_access}-new">
+            </td>`;
+    tbody_access.appendChild(new_row);
+    document.getElementById("select_access").value = "";
+
+    const hiddenForm = document.getElementById("hiddenform");
+    const newAccessDiv = document.createElement("div");
+    const hiddenAccessInput = `<input type="text" id="access-${id_access}" name="accesses" value="${id_access}">`;
+    newAccessDiv.innerHTML = hiddenAccessInput;
+    hiddenForm.appendChild(newAccessDiv);
+
+    warning_msg.style.display = 'none';
+    warning_msg.innerHTML = "";
+  }
+
+  function deleteAccess() {
+    const checked_accesses = Array.from(
+      document.getElementsByName("check_access")
+    );
+    const id_list = checked_accesses
+      .filter((c) => c.checked == true)
+      .map((input) => input.value);
+    console.log(id_list);
+
+    id_list.map((id) => {
+      id_params = id.split("-");
+      access_id = id_params[0];
+      access_type = id_params[1];
+      const check = document.getElementById(
+        `check-access-${access_id}-${access_type}`
+      );
+      if (access_type === "new") {
+        const element = document.getElementById(`access-${access_id}`);
+        element.remove();
+      } else if (access_type === "old") {
+        const hiddenForm = document.getElementById("hiddenform");
+        const newAccessDiv = document.createElement("div");
+        const hiddenAccessInput = `<input type="text" name="deleted_accesses" value="${access_id}">`;
+        newAccessDiv.innerHTML = hiddenAccessInput;
+        hiddenForm.appendChild(newAccessDiv);
+      }
+      check.remove();
+    });
+  }
+
+  function addHover(id){
+    const button = document.getElementById(id);
+    button.addEventListener("mouseenter",(e)=>{
+      e.preventDefault();
+      let children = button.children;
+      for(let i = 0;i<button.childElementCount;i++){
+        children[i].ariaPressed = true;
+        children[i].classList.add("active");
+      }
+    });
+    button.addEventListener("mouseleave",(e)=>{
+      e.preventDefault();
+      let children = button.children;
+      for(let i = 0;i<button.childElementCount;i++){
+        children[i].ariaPressed = false;
+        children[i].classList.remove("active");
+      }
+    });
+  }
+  
+  let hoverableButtonIds = ["btn_access","btn_delete_access"]
+  
+  for(let i = 0 ; i < hoverableButtonIds.length ; i++){
+    addHover(hoverableButtonIds[i]);
+  }
+  
+  function show_msg(current_zone){
+
+    let warning_msg = document.getElementById("warning_msg");
+
+    let select_access = document.getElementById("select_access");
+    let selected_zone = select_access.options[select_access.selectedIndex].getAttribute("name");
+
+    if (selected_zone !== ""){
+      warning_msg.style.display = 'inline-block';
+      if (selected_zone === current_zone){
+        warning_msg.className = "alert alert-info mx-3";
+        warning_msg.innerHTML = "Acceso ya ha sido asignado a esta zona.";
+      }
+      else{
+        warning_msg.className = "alert alert-warning mx-3";
+        warning_msg.innerHTML = "Acceso ya ha sido asignado a la zona " + selected_zone + ".";
+      }
+    }
+    else{
+      warning_msg.style.display = 'none';
+      warning_msg.innerHTML = "";
+    }
+  }
+
+  function validateForm() {
+    let f = document.forms["edit_zone_form"];
+    let nombre_zona = f["zone_name"].value;
+    let descripcion = f["description"].value;
+    if (nombre_zona == "") {
+      alert("Campo 'Nombre Zona' es obligatorio.");
+      return false;
+    }
+    return true;
+  }
+
+    </script>
+    
+{% endblock content %}

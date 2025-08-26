@@ -34,13 +34,19 @@
     <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-light d-flex flex-column min-vh-100">
         {% include "_header.html" %}
-        <div class="pb-5 pt-2 bg-light">
-            <div id="content" class="container-xxl">
-                {% include 'ui/alerts.html' %}
-
-                {% block content %}
-
-                {% endblock content %}
+        <div class="d-flex flex-grow-1 overflow-hidden">
+            {% include "_sidebar.html" %}
+            <div class="pb-5 bg-light flex-grow-1" style="margin-top: 56px; margin-left: 180px;">
+                <div id="content" class="container-xxl">
+                    <div class="d-flex">
+                        <!-- Contenido principal -->
+                        <div class="flex-grow-1 p-3">
+                            {% include 'ui/alerts.html' %}
+                            {% block content %}
+                            {% endblock content %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         {% include "_footer.html" %}

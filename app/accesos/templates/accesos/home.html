@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %}
+    <title>Inicio</title>
+{% endblock title %}
+
+
+{% block content %}
+
+    <div class="container-fluid my-4">
+        <h1>Bienvenido al control de accesos DCC</h1>
+        <div class="p-3 my-4 bg-dcc-red" style="border-radius: 5px">
+            <h2>Atención: La actualización puede tomar varios minutos.</h2>
+            <p>Información: Actualizar API obtiene desde MUFASA los alumnos con código DCC y alumnos que se encuentren cursando CC3001 (Algoritmos y estructuras de Datos) y CC3101 (Matemáticas Discretas para la Computación). </p>
+            {% comment %} {% if tiempo == "0 hora(s)." %}
+                <h2>La base de datos se actualizó hace menos de una hora.</h2>
+            {% elif tiempo > "-1" %}
+                <h2>La base de datos se actualizó hace {{ tiempo }}</h2>
+            {% else %}
+                <h2>La base de datos no registra actualización.</h2>
+            {% endif %} {% endcomment %}
+        </div>
+        <form method="POST" onsubmit="showSpinner()">
+            {% csrf_token %}
+            <input hidden type="text" value="true" name="update" />
+            <button type="submit" id="update_button" class="btn btn-primary">
+                <span id="loader"
+                      class="spinner-border spinner-border-sm"
+                      role="status"
+                      aria-hidden="true"
+                      hidden></span>
+                <span id="initial-text">Actualizar API</span>
+                <span id="loading-text" hidden>Actualizando...</span>
+            </button>
+        </form>
+    </div>
+    <script>
+  const showSpinner = () => {
+    const button = document.getElementById("update_button");
+    const initialText = document.getElementById("initial-text");
+    const loadingText = document.getElementById("loading-text");
+    const loader = document.getElementById("loader");
+    initialText.hidden = true;
+    loadingText.hidden = false;
+    button.disabled = true;
+    loader.hidden = false;
+  };
+    </script>
+    
+{% endblock content %}

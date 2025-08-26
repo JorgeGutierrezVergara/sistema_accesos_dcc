@@ -1,0 +1,69 @@
+<nav>
+    <ul class="pagination justify-content-center">
+        <!-- << -->
+        <li class="page-item">
+            <a class="page-link"
+               href="{% url route_name %}?search={{ search }}"
+               aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        <!-- < -->
+        {% if paginamiento.actual > 1 %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="{% url route_name %}?page={{ paginamiento.actual|add:"-1" }}&search={{ search }}"
+                   aria-label="Previous">
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" aria-label="Previous">
+                        {% endif %}
+                        <span aria-hidden="true">&lt;</span>
+                    </a>
+                </li>
+                <!-- prev -->
+                {% if paginamiento.actual > 1 %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% url route_name %}?page={{ paginamiento.actual|add:"-1" }}&search={{ search }}">
+                            {{ paginamiento.actual|add:"-1" }}
+                        </a>
+                    </li>
+                {% endif %}
+                <!-- actual -->
+                <li class="page-item active">
+                    <a class="page-link"
+                       href="{% url route_name %}?page={{ paginamiento.actual }}&search={{ search }}">{{ paginamiento.actual }}</a>
+                </li>
+                <!-- next -->
+                {% if paginamiento.total_pages > paginamiento.actual %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% url route_name %}?page={{ paginamiento.actual|add:"1" }}&search={{ search }}">
+                            {{ paginamiento.actual|add:"1" }}
+                        </a>
+                    </li>
+                {% endif %}
+                <!-- > -->
+                {% if paginamiento.total_pages > paginamiento.actual %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{% url route_name %}?page={{ paginamiento.actual|add:"1" }}&search={{ search }}"
+                           aria-label="Previous">
+                        {% else %}
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" aria-label="Previous">
+                                {% endif %}
+                                <span aria-hidden="true">&gt;</span>
+                            </a>
+                        </li>
+                        <!-- >> -->
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{% url route_name %}?page={{ paginamiento.total_pages }}&search={{ search }}"
+                               aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>

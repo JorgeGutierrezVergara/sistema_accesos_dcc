@@ -12,7 +12,7 @@ def _get_api_data(url, token):
     try:
         response = requests.get(url, headers={"Authorization": f"Bearer {token}"})
         if response.status_code == 200 and response.json():
-            print(f"get:api_data: {url} - ok")
+            # print(f"get:api_data: {url} - ok")
             return response.json()
         else:
             print(f"get:api_data: {url} - nook - {response.status_code}")

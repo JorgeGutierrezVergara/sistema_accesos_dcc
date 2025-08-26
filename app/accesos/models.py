@@ -43,15 +43,35 @@ class Person(BaseModel):
     is_local = models.BooleanField(default=True)
     groups = models.ManyToManyField(Group, through="PersonBelongsToGroup")
     slug_name = models.CharField(max_length=100, blank=True)
+    expiration_date = models.DateField(null=True, blank=True)
 
+    
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
         super().save(*args, **kwargs)
 
-
+    @property
+    def is_expired(self):
+        today = date.today()
+        return self.expiration_date and self.expiration_date < today
 class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        from accesos.models import Group, PersonBelongsToGroup, GroupHasAccessToZone, Zone  # Importación local para evitar problemas de dependencias circulares
+        try:
+            group, _ = Group.objects.get_or_create(name="Estudiantes DCC", defaults={"description": "Grupo de estudiantes regulares con codigo DCC o algun curso DCC"})
+            PersonBelongsToGroup.objects.get_or_create(person=self, group=group)
+
+            zonas_deseadas = ["Zona edificio Norte", "Tercer piso poniente", "Segundo piso poniente"]
+            zonas = Zone.objects.filter(name__in=zonas_deseadas)
+            for zona in zonas:
+                GroupHasAccessToZone.objects.get_or_create(group=group, zone=zona, defaults={"is_active": True})
+        except Exception as e:
+            # Puedes loggear el error si lo deseas
+            pass
 
 
 class TokenID(BaseModel):
@@ -163,3 +183,13 @@ class Parametro(BaseModel):
 class Programa(BaseModel):
     nombre = models.CharField(max_length=254, default="", verbose_name="Nombre del programa")
     mufasa_id = models.CharField(max_length=254, blank=True, null=True, unique=True, verbose_name="Identificador externo")
+
+
+class Request(models.Model):
+    person_name = models.CharField(max_length=100)
+    person_rut = models.CharField(max_length=12)
+    person_email = models.EmailField(blank=True)
+    rfid_code = models.CharField(max_length=50)
+    visit_reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, default='pendiente')

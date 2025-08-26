@@ -1,0 +1,649 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+
+{% block title %}
+    <title>Crear persona</title>
+{% endblock title %}
+
+{% block content %}
+
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Crear Persona</h1>
+            <fieldset class="border p-5">
+                <form name="create_person_form"
+                      action=""
+                      method="post"
+                      onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <h2>Administrar Información</h2>
+                    <div class="input-group">
+                        <div class="col">
+                            <div class="row">
+                                <div class="form-group col-6">
+                                    <label for="nombre_completo">
+                                        Nombre Completo <span style="color: red;">*</span>
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           name="nombre_completo"
+                                           id="nombre_completo"
+                                           value="" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-4">
+                                    <label for="rut">
+                                        RUT <span style="color: red;">*</span> <span class="fst-italic fw-light">(Ej: 12.345.678-K)</span>
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           name="rut"
+                                           id="rut"
+                                           oninput="upperRut()"
+                                           value="" />
+                                </div>
+                                <div class="form-group col-4">
+                                    <label for="email">Email</label>
+                                    <input type="text" class="form-control" name="email" id="email" value="" />
+                                </div>
+                                 <div class="form-group col-4">
+                                    <label for="expiration_date">Fecha de expiración</label>
+                                    <input type="date"
+                                          class="form-control"
+                                          name="expiration_date"
+                                          id="expiration_date"
+                                          value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="solid my-4" />
+                    <h2>Administrar Tokens</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_tokens"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_token"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success" role = "button">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Crear Token</label>
+                            </div>
+                            <div style="display:inline-block"
+                                 id="btn_delete_token"
+                                 onClick="deleteToken()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger" role = "button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_tokens">
+                        <thead>
+                            <tr>
+                                <th scope="col">RFID code</th>
+                                <th scope="col">Habilitar</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_tokens"
+                                           onClick="select_all_tokens(this)">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_tokens">
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <h2>Administrar Grupos</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_groups"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_group"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success" role = "button">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Añadir Grupo</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_group" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal_groups">
+              Añadir Grupo
+                            </button> {% endcomment %}
+                            <div style="display:inline-block"
+                                 id="btn_delete_group"
+                                 onClick="deleteGroup()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger" role = "button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_delete_group" class="btn btn-danger" onClick="deleteGroup()">
+                  Eliminar Seleccionados
+                            </button> {% endcomment %}
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_groups">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nombre</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_groups"
+                                           onClick="select_all_groups(this)">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_groups">
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <h2>Habilitar Zonas</h2>
+                    <div class="row">
+                        <div class="col-6">
+                            <div data-bs-toggle="modal"
+                                 data-bs-target="#modal_zones"
+                                 style="display:inline-block"
+                                 class="control-button-wrapper"
+                                 id="btn_zone"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-success" role = "button">
+                                    <span><i class="bi bi-plus-lg font-weigth-bold"></i></span>
+                                </button>
+                                <label class= "px-1 text-success" role = "button">Añadir Zona</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_zone" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal_zones">
+              Añadir Zona
+                            </button> {% endcomment %}
+                            <div style="display:inline-block"
+                                 id="btn_delete_zone"
+                                 onClick="deleteZone()"
+                                 class="px-2 control-button-wrapper"
+                                 role="button">
+                                <button type="button" class="btn btn-sm btn-outline-danger" role = "button">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <label class= "px-1 text-danger" role = "button">Eliminar Seleccionados</label>
+                            </div>
+                            {% comment %} <button type="button" id="btn_delete_zone" class="btn btn-danger" onClick="deleteZone()">
+              Eliminar Seleccionados
+                            </button> {% endcomment %}
+                        </div>
+                    </div>
+                    <table class="table table-striped" name="table_zones">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Otorgado por</th>
+                                <th class="text-center" scope="col">
+                                    Seleccionar
+                                    <input class="form-check-input mx-1"
+                                           type="checkbox"
+                                           value=""
+                                           id="check_all_zones"
+                                           onClick="select_all_zones(this)">
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_zone">
+                            {% for group in groups %}
+                                {% for zone in group.zones.all %}
+                                    <tr class="group_{{ group.id }}" hidden>
+                                        <td>
+                                            <a href="{% url 'accesos:edit_zone' id=zone.id %}">{{ zone.name }}</a>
+                                        </td>
+                                        <td>{{ group.name }}</td>
+                                        <td class="text-center">
+                                            <input class="form-check-input"
+                                                   {% if zone.otorgado != "Manual" %}disabled{% endif %}
+                                                   type="checkbox"
+                                                   name="check_zone{% if zone.otorgado != "Manual" %}_disabled{% endif %}"
+                                                   value="1"
+                                                   id="check_zone_{{ forloop.counter }}">
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <hr class="solid my-4" />
+                    <div class="btn-group">
+                        <div>
+                            <button type="submit" id="btn_save" class="btn btn-success">Guardar Cambios</button>
+                        </div>
+                        <div class="mx-3">
+                            <button onclick="location.href='{% url 'accesos:admin_person' %}'"
+                                    type="button"
+                                    id="btn_descarar"
+                                    class="btn btn-danger">Descartar Cambios</button>
+                        </div>
+                    </div>
+                    <div id="hiddenform" hidden></div>
+                </form>
+            </fieldset>
+            <div class="modal" id="modal_tokens">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar código RFID</h4>
+                            <button type="button" class="btn-close" onClick="closeTokenModal()"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione el código RFID que desea agregar</p>
+                            <form class="needs-validation"
+                                  id="token-form"
+                                  onsubmit="tokenSubmit(event)"
+                                  novalidate>
+                                <!--
+              <div class="form-group">
+                <label for="rfid-rut">RUT</label>
+                <input type="rut" class="form-control" id="rfid-rut" aria-describedby="rut" placeholder="RUT">
+              </div>
+              -->
+                                <div class="form-group has-validation" id="token-input-group">
+                                    <label for="rfid-code">RFID Code</label>
+                                    <input type="rfid-code"
+                                           class="form-control"
+                                           id="rfid-code"
+                                           onInput="validateToken(this)"
+                                           placeholder="RFID Code"
+                                           required>
+                                    <div class="invalid-feedback" id="token-feedback">Este campo es requerido</div>
+                                </div>
+                                <div class="form-check my-1">
+                                    <label class="form-check-label" for="isTokenEnabled">Habilitar</label>
+                                    <input type="checkbox"
+                                           value="1"
+                                           class="form-check-input"
+                                           id="isTokenEnabled">
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    onclick="tokenSubmit()"
+                                    class="btn btn-success"
+                                    form="token-form">Agregar</button>
+                            <button type="button" class="btn btn-danger" onClick="closeTokenModal()">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="modal_groups">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar Grupo</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione el grupo que desea agregar</p>
+                            <select class="form-select" id="select_group" name="select_group">
+                                <option value="">Seleccione una opción</option>
+                                {% for group in groups %}<option value="{{ group.id }}">{{ group.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onClick="add_group()"
+                                    data-bs-dismiss="modal">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="modal_zones">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar Zona</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione la zona que desea agregar</p>
+                            <select class="form-select" name="select_zone" id="select_zone">
+                                <option value="" selected>Seleccione una opción</option>
+                                {% for zone in zones %}<option value="{{ zone.id }}">{{ zone.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    data-bs-dismiss="modal"
+                                    onclick="add_zone()">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+  function select_all_tokens(source) {
+    checkboxes = document.getElementsByName('check_token');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+      checkboxes[i].checked = source.checked;
+    }   
+  }
+  function select_all_groups(source) {
+    checkboxes = document.getElementsByName('check_group');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+      checkboxes[i].checked = source.checked;
+    }   
+  }
+  function select_all_zones(source) {
+    checkboxes = document.getElementsByName('check_zone');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+      checkboxes[i].checked = source.checked;
+    }   
+  }
+
+  const requiredMsg = 'Este campo es requerido';
+  const alreadyUsedMsg = 'Este token ya está en uso';
+  const tokenFeedback = document.getElementById('token-feedback');
+
+  function validateToken(input) {
+    if (!checkTokenInput(input)) {
+      input.classList.add('is-invalid')
+      return false
+    }
+    else {
+      input.classList.remove('is-invalid')
+      input.classList.add('is-valid')
+      return true
+    }
+  }
+
+  function checkTokenInput(input) {
+    const existingToken = document.getElementById(`code-${input.value}`);
+    if (existingToken) {
+      tokenFeedback.innerText = alreadyUsedMsg;
+      return false
+    }
+    else if (!input.value) {  
+      tokenFeedback.innerText = requiredMsg;
+      return false
+    }
+    return true
+  }
+
+  function add_token() {
+    rfid_code = document.getElementById("rfid-code");
+    rfid_check = document.getElementById("isTokenEnabled");
+
+    if (!validateToken(rfid_code)) {
+      return;
+    }
+
+    status_check = rfid_check.checked? "checked": "";
+    
+    tbody_token = document.getElementById("tbody_tokens");
+    new_row = document.createElement("tr");
+    new_id = tbody_token.rows.length + 1;
+    new_row.id = `check-token-${new_id}`;
+    new_row.innerHTML = 
+          `<td>${rfid_code.value}</td>
+            <td id="code-${rfid_code.value}">
+              <div class="form-check form-switch">
+                <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                name="habilitar"
+                value="${rfid_code.value}"
+                ${status_check}
+                id="habilitar_${new_id}"
+                onChange="toggleToken('token-${new_id}')"
+              />
+              </div>
+            </td>
+            <td class="text-center">
+              <input class="form-check-input" type="checkbox" name="check_token" value="${new_id}">
+            </td>`;
+    tbody_token.appendChild(new_row);
+
+    const hiddenForm = document.getElementById('hiddenform');
+    const newTokenDiv = document.createElement('div');
+    const hiddenTokenInput = `<input type="text" name="tokens" id="token-${new_id}" value="${rfid_code.value}-${rfid_check.checked}">`;
+    newTokenDiv.innerHTML = hiddenTokenInput;
+    hiddenForm.appendChild(newTokenDiv);
+
+    closeTokenModal();
+    //document.getElementById("rfid-rut").value="";
+  }
+
+  var myModal = new bootstrap.Modal(document.getElementById('modal_tokens'))
+
+  function closeTokenModal() {
+    rfid_code = document.getElementById("rfid-code");
+    rfid_check = document.getElementById("isTokenEnabled");
+    
+    rfid_code.classList.remove('is-invalid', 'is-valid');
+
+    rfid_code.value = ''
+    rfid_check.checked = false;
+
+    myModal.hide();
+  }
+
+  function toggleToken(id) {
+    const hiddenTokenInput = document.getElementById(id);
+    const previousValue = hiddenTokenInput.value.split('-');
+    const newValue = `${previousValue[0]}-${!(previousValue[1]==='true')}`;
+    console.log(newValue);
+    hiddenTokenInput.setAttribute('value', newValue)
+  }
+
+  function deleteToken() {
+    const hab = Array.from(document.getElementsByName('check_token'))
+    const id_list = hab.filter(h => h.checked == true).map(input => input.value);
+    console.log(id_list);
+    
+    id_list.map((id) => {
+      const element = document.getElementById(`token-${id}`);
+      const check = document.getElementById(`check-token-${id}`)
+      element.remove();
+      check.remove()
+    })
+  }
+
+  function tokenSubmit() {
+    add_token()
+  }
+
+  function add_group() {
+    select_group = document.getElementById("select_group");
+    /* Para obtener el valor */
+    id_group = select_group.value;
+    if (!id_group) {
+      return;
+    }
+    //alert(id_group)
+    /* Para obtener el texto */
+    const existingToken = document.getElementById(`check-group-${id_group}`);
+    if (existingToken) {
+      document.getElementById("select_group").value=""
+      return;
+    }
+    selected_group = select_group.options[select_group.selectedIndex].text;
+      
+    tbody_group = document.getElementById("tbody_groups");
+    new_row = document.createElement("tr");
+    new_id = tbody_group.rows.length + 1;
+    new_row.id = `check-group-${id_group}`
+    new_row.innerHTML =
+          `<td>
+            <a href="../groups/${id_group}">${selected_group}</a>
+            </td>
+            <td class="text-center">
+              <input class="form-check-input" type="checkbox" name="check_group" value="${id_group}">
+            </td>`;
+    tbody_group.appendChild(new_row);
+    document.getElementById("select_group").value=""
+   
+    const zones = document.querySelectorAll(`.group_${id_group}`)
+    for (let i = 0; i < zones.length; i++){
+      zones[i].hidden = false
+    }
+
+    const hiddenForm = document.getElementById('hiddenform');
+    const newGroupDiv = document.createElement('div');
+    const hiddenGroupInput = `<input type="text" id="group-${id_group}" name="groups" value="${id_group}">`;
+    newGroupDiv.innerHTML = hiddenGroupInput;
+    hiddenForm.appendChild(newGroupDiv);
+  }
+  
+  function deleteGroup() {
+    const check = Array.from(document.getElementsByName('check_group'))
+    const id_list = check.filter(c => c.checked == true).map(input => input.value);
+    console.log(id_list);
+    
+    id_list.map((id) => {
+      const element = document.getElementById(`group-${id}`);
+      const check = document.getElementById(`check-group-${id}`)
+      element.remove();
+      check.remove()
+    })
+  }
+
+  function add_zone(){
+    select_zone = document.getElementById("select_zone");
+    /* Para obtener el valor */
+    id_zone = select_zone.value;
+    if (!id_zone) {
+      return;
+    }
+
+    const existingToken = document.getElementById(`check-zone-${id_zone}`);
+    if (existingToken) {
+      document.getElementById("select_zone").value=""
+      return;
+    }
+    //alert(id_group)
+    selected_zone = select_zone.options[select_zone.selectedIndex].text;
+
+    tbody_zone = document.getElementById("tbody_zone");
+    new_row = document.createElement("tr");
+    new_id = tbody_zone.rows.length + 1;
+    new_row.id = `check-zone-${id_zone}`;
+    new_row.innerHTML =
+          `<td>
+            <a href="../zones/${id_zone}">${selected_zone}</a>
+          </td>
+          <td>Manual</td>
+          <td class="text-center">
+            <input class="form-check-input"  type="checkbox" name="check_zone" value="${id_zone}">
+          </td>`;
+    tbody_zone.appendChild(new_row);
+    document.getElementById("select_zone").value=""
+
+    const hiddenForm = document.getElementById('hiddenform');
+    const newZoneDiv = document.createElement('div');
+    const hiddenZoneInput = `<input type="text" id="zone-${id_zone}" name="zones" value="${id_zone}">`;
+    newZoneDiv.innerHTML = hiddenZoneInput;
+    hiddenForm.appendChild(newZoneDiv);
+  }
+
+  function deleteZone() {
+    const check = Array.from(document.getElementsByName('check_zone'))
+    const id_list = check.filter(c => c.checked == true).map(input => input.value);
+    console.log(id_list);
+    
+    id_list.map((id) => {
+      const element = document.getElementById(`zone-${id}`);
+      const check = document.getElementById(`check-zone-${id}`)
+      element.remove();
+      check.remove()
+    })
+  }
+
+
+
+function addHover(id){
+  const button = document.getElementById(id);
+  button.addEventListener("mouseenter",(e)=>{
+    e.preventDefault();
+    let children = button.children;
+    for(let i = 0;i<button.childElementCount;i++){
+      children[i].ariaPressed = true;
+      children[i].classList.add("active");
+    }
+  });
+  button.addEventListener("mouseleave",(e)=>{
+    e.preventDefault();
+    let children = button.children;
+    for(let i = 0;i<button.childElementCount;i++){
+      children[i].ariaPressed = false;
+      children[i].classList.remove("active");
+    }
+  });
+}
+
+let hoverableButtonIds = ["btn_token","btn_delete_token","btn_group","btn_delete_group","btn_zone","btn_delete_zone"]
+
+for(let i = 0 ; i < hoverableButtonIds.length ; i++){
+  addHover(hoverableButtonIds[i]);
+}
+
+  function validateForm() {
+    let f = document.forms["create_person_form"];
+    let nombre_completo = f["nombre_completo"].value;
+    let rut = f["rut"].value;
+    let email = f["email"].value;
+    let expiration_date = f["expiration_date"].value;
+
+    if (nombre_completo == "") {
+      alert("Campo 'Nombre Completo' es obligatorio.");
+      return false;
+    }
+
+    if (rut == "") {
+      alert("Campo 'Rut' es obligatorio.");
+      return false;
+    }
+
+    let regex_rut = new RegExp("^[0-9]{1,2}(\\.[0-9]{3}){2}-([0-9]|k|K)$");
+    let regex_mail = new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/);
+
+    if (!regex_rut.test(rut)){
+      alert("Rut inválido (Ingresar Rut separado por puntos y guión.)");
+      return false
+    }
+
+    if (email != ""){
+      if(!regex_mail.test(email)){
+        alert("E-mail inválido");
+        return false
+      }
+    }
+
+    return true;
+  }
+
+
+  function upperRut() {
+    const rut = document.getElementById('rut')
+    rut.value = rut.value.toUpperCase()
+  }
+  
+    </script>
+    
+{% endblock content %}
