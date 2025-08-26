@@ -3,8 +3,8 @@ services:
         networks:
             - nginx-proxy
         container_name: control_accesos
-        hostname: control_accesos.apps.dcc.uchile.cl
-        build: 
+        hostname: servicios.test.dcc.uchile.cl/control_accesos
+        build:
             context: ../
             dockerfile: .docker/app/Dockerfile
             target: production
