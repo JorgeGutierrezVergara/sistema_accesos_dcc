@@ -11,7 +11,7 @@ services:
             args:
                 UID: 1001
                 GID: 100
-        command: gunicorn --workers=2 --threads=4 --worker-class=gthread --worker-tmp-dir /dev/shm --env SCRIPT_NAME=/servicios/control_accesos --bind :8000 core.wsgi
+        command: gunicorn --workers=2 --threads=4 --worker-class=gthread --worker-tmp-dir /dev/shm --env SCRIPT_NAME=/control_accesos --bind :8000 core.wsgi
         volumes:
             - /home/instalar/static/control_accesos/:/static/:rw
             - /home/instalar/media/control_accesos/:/media/:rw
