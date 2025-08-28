@@ -1,11 +1,11 @@
 import requests
-from accesos.models import Person, Group, LogUpdate, TokenID
 from django.conf import settings
-from django.core.management import call_command, CommandError
+from django.core.management import CommandError, call_command
 from django.http import JsonResponse
 
 from accesos.functions import get_mufasa_data
-from accesos.models import Parametro, Programa, Student
+from accesos.models import Group, LogUpdate, Parametro, Person, Programa, Student, TokenID
+
 
 def update_api():
     url = settings.MUFASA_URL

@@ -45,7 +45,6 @@ class Person(BaseModel):
     slug_name = models.CharField(max_length=100, blank=True)
     expiration_date = models.DateField(null=True, blank=True)
 
-    
     def save(self, *args, **kwargs):
         self.slug_name = slugify(self.name)
         super().save(*args, **kwargs)
@@ -54,15 +53,25 @@ class Person(BaseModel):
     def is_expired(self):
         today = date.today()
         return self.expiration_date and self.expiration_date < today
+
+
 class Student(Person):
     is_regular = models.BooleanField()
     is_DCC = models.BooleanField()
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        from accesos.models import Group, PersonBelongsToGroup, GroupHasAccessToZone, Zone  # Importación local para evitar problemas de dependencias circulares
+        from accesos.models import (  # Importación local para evitar problemas de dependencias circulares
+            Group,
+            GroupHasAccessToZone,
+            PersonBelongsToGroup,
+            Zone,
+        )
+
         try:
-            group, _ = Group.objects.get_or_create(name="Estudiantes DCC", defaults={"description": "Grupo de estudiantes regulares con codigo DCC o algun curso DCC"})
+            group, _ = Group.objects.get_or_create(
+                name="Estudiantes DCC", defaults={"description": "Grupo de estudiantes regulares con codigo DCC o algun curso DCC"}
+            )
             PersonBelongsToGroup.objects.get_or_create(person=self, group=group)
 
             zonas_deseadas = ["Zona edificio Norte", "Tercer piso poniente", "Segundo piso poniente"]
@@ -192,4 +201,4 @@ class Request(models.Model):
     rfid_code = models.CharField(max_length=50)
     visit_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(max_length=20, default='pendiente')
+    status = models.CharField(max_length=20, default="pendiente")

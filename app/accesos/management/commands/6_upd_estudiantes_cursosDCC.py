@@ -2,10 +2,12 @@ import logging
 
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
+
 from accesos.functions import get_mufasa_data
 from accesos.models import Parametro, Student
 
 logger = logging.getLogger(__name__)
+
 
 class Command(BaseCommand):
     help = "Consulta los cursos inscritos de una persona en un periodo usando la API de MUFASA"
@@ -20,7 +22,7 @@ class Command(BaseCommand):
         if not cursos:
             self.stdout.write(self.style.ERROR("No se encontraron cursos inscritos para esa persona y periodo."))
             return
-        
+
         ruts_alumnos = set()
 
         for curso in cursos:
@@ -39,11 +41,11 @@ class Command(BaseCommand):
             rut_alumno = str(persona["rut"])
             split_rut = list(rut_alumno)
             split_rut.reverse()
-            serie = [2,3,4,5,6,7]
+            serie = [2, 3, 4, 5, 6, 7]
             for i in range(len(split_rut)):
                 split_rut[i] = int(split_rut[i]) * serie[i % len(serie)]
             total = sum(split_rut)
-            dv = 11 - (total % 11) 
+            dv = 11 - (total % 11)
             rut_final = f"{rut_alumno}{dv if dv < 10 else 'K' if dv == 10 else 0}"
 
             estudiante, created = Student.objects.update_or_create(

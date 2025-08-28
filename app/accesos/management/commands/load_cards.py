@@ -1,8 +1,10 @@
-from django.core.management.base import BaseCommand
-from django.core.management import call_command
-from accesos.models import TokenID, Person
 import json
 import re
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+
+from accesos.models import Person, TokenID
 
 
 class Command(BaseCommand):
@@ -10,19 +12,15 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("Cargando datos de _fixtures/cards.json..."))
-        with open('_fixtures/cards.json', 'r', encoding='utf-8') as file:
+        with open("_fixtures/cards.json", "r", encoding="utf-8") as file:
             cards = json.load(file)
             for raw_card in cards:
-                card = raw_card['fields']
-                card_rut = card['rut'].replace('.', '').replace('-', '')
+                card = raw_card["fields"]
+                card_rut = card["rut"].replace(".", "").replace("-", "")
                 person = Person.objects.all().filter(RUT=card_rut).first()
                 if not person:
                     self.stdout.write(self.style.WARNING(f"Persona con RUT {card['rut']} no encontrada. Saltando..."))
                     continue
                 self.stdout.write(self.style.SUCCESS(f"Procesando tarjeta para {person.name} ({card['rut']})"))
-                TokenID.objects.create(
-                    RUT=person,
-                    RFIDCode=card['card_id'],
-                    is_token_enabled=True
-                )
+                TokenID.objects.create(RUT=person, RFIDCode=card["card_id"], is_token_enabled=True)
         self.stdout.write(self.style.SUCCESS("Datos de cards.json cargados correctamente."))
