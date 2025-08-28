@@ -1,5 +1,7 @@
 from django.core.management.base import BaseCommand
+
 from accesos.functions import get_mufasa_data
+
 
 class Command(BaseCommand):
     help = "Consulta los cursos que pertenecen al departamento de computación en la API de MUFASA"

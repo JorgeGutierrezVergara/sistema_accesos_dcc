@@ -1,8 +1,10 @@
 from django.core.management.base import BaseCommand
+
 from accesos.functions import get_mufasa_data
 from accesos.models import Parametro, Programa, Student
 
 # from accesos.models import Programa  # Descomenta si quieres guardar los programas
+
 
 class Command(BaseCommand):
     help = "Consulta los programas existentes en la API de MUFASA"
@@ -17,8 +19,5 @@ class Command(BaseCommand):
 
         for prog in programas:
             if prog["id_carrera"] in [41, 44]:
-                Programa.objects.update_or_create(
-                    mufasa_id=prog["id_carrera"],
-                    defaults={"nombre": prog["nombre"]}
-                )
+                Programa.objects.update_or_create(mufasa_id=prog["id_carrera"], defaults={"nombre": prog["nombre"]})
         self.stdout.write(self.style.SUCCESS("Programas actualizados en la base de datos."))

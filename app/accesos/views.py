@@ -1,20 +1,20 @@
-from django.urls import reverse_lazy
-from django.views.generic import CreateView, TemplateView
-
 from datetime import datetime
 
-from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect, JsonResponse
-from django.contrib.auth.decorators import login_required, permission_required
-from django.views.decorators.csrf import csrf_exempt
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.defaultfilters import slugify
+from django.urls import reverse_lazy
+from django.views.decorators.csrf import csrf_exempt
+from django.views.generic import CreateView, TemplateView
 
 from core.utils import update_api
 
-from .forms import PersonForm, ZoneForm, RequestForm
-from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, TokenID, Zone, Request
+from .forms import PersonForm, RequestForm, ZoneForm
+from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, Request, TokenID, Zone
+
 
 class IndexView(TemplateView):
     template_name = "accesos/index.html"
@@ -314,6 +314,7 @@ def admin_group(request):
 #     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
 #     return render(request, "accesos/edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
 
+
 @login_required
 def edit_group(request, id):
     group = get_object_or_404(Group, id=id)
@@ -341,9 +342,7 @@ def edit_group(request, id):
                 # Zonas añadidas
                 for zid in data.getlist("zones"):
                     zone = Zone.objects.get(id=zid)
-                    GroupHasAccessToZone.objects.get_or_create(
-                        zone=zone, group=group, defaults={"is_active": True}
-                    )
+                    GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, defaults={"is_active": True})
                 # Zonas eliminadas
                 for zid in data.getlist("deleted_zones"):
                     gz = GroupHasAccessToZone.objects.get(zone=zid, group=group)
@@ -353,20 +352,23 @@ def edit_group(request, id):
 
         except IntegrityError as e:
             pass
-            #messages.error(request, f"Ocurrió un error al guardar: {e}")
+            # messages.error(request, f"Ocurrió un error al guardar: {e}")
 
     # GET: carga datos para el formulario
     persons = Person.objects.order_by("name")
     zones = Zone.objects.all()
     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
 
-    return render(request, "accesos/edit_group.html", {
-        "group": group,
-        "persons": persons,
-        "zones": zones,
-        "expiration_date": formattedDate,
-    })
-
+    return render(
+        request,
+        "accesos/edit_group.html",
+        {
+            "group": group,
+            "persons": persons,
+            "zones": zones,
+            "expiration_date": formattedDate,
+        },
+    )
 
 
 @login_required
@@ -399,6 +401,7 @@ def create_group(request):
     zones = Zone.objects.all()
 
     return render(request, "accesos/create_group.html", {"persons": persons, "zones": zones})
+
 
 @login_required
 def admin_zone(request):
@@ -579,28 +582,31 @@ def create_access(request):
             print(repr(e))
     return render(request, "accesos/create_access.html")
 
+
 @login_required
 def create_request(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = RequestForm(request.POST)
         if form.is_valid():
             Request.objects.create(
-                person_name=form.cleaned_data['person_name'],
-                person_rut=form.cleaned_data['rut'],
-                person_email=form.cleaned_data['email'],
-                rfid_code=form.cleaned_data['rfid_code'],
-                visit_reason=form.cleaned_data['visit_reason'],
-                status='pendiente'
+                person_name=form.cleaned_data["person_name"],
+                person_rut=form.cleaned_data["rut"],
+                person_email=form.cleaned_data["email"],
+                rfid_code=form.cleaned_data["rfid_code"],
+                visit_reason=form.cleaned_data["visit_reason"],
+                status="pendiente",
             )
-            return redirect('accesos:list_requests')
+            return redirect("accesos:list_requests")
     else:
         form = RequestForm()
-    return render(request, 'accesos/create_request.html', {'form': form})
+    return render(request, "accesos/create_request.html", {"form": form})
+
 
 @login_required
 def list_requests(request):
-    requests = Request.objects.all().order_by('-created_at')
-    return render(request, 'accesos/list_requests.html', {'requests': requests})
+    requests = Request.objects.all().order_by("-created_at")
+    return render(request, "accesos/list_requests.html", {"requests": requests})
+
 
 @login_required
 def accept_request(request, request_id):
@@ -608,65 +614,55 @@ def accept_request(request, request_id):
 
     # Crear persona
     person = Person.objects.create(
-        name=req.person_name,
-        RUT=req.person_rut.replace(".", "").replace("-", "").upper(),
-        email=req.person_email,
-        is_student=False
+        name=req.person_name, RUT=req.person_rut.replace(".", "").replace("-", "").upper(), email=req.person_email, is_student=False
     )
 
     # Crear token
-    TokenID.objects.create(
-        RUT=person,
-        RFIDCode=req.rfid_code,
-        is_token_enabled=True
-    )
+    TokenID.objects.create(RUT=person, RFIDCode=req.rfid_code, is_token_enabled=True)
 
     # Actualizar estado
-    req.status = 'aceptada'
+    req.status = "aceptada"
     req.save()
 
-    return redirect('accesos:list_requests')
+    return redirect("accesos:list_requests")
+
 
 @login_required
 def reject_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
     req.delete()
-    return redirect('accesos:list_requests')
+    return redirect("accesos:list_requests")
 
 
 @csrf_exempt
 def check_access(request):
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Only POST allowed'}, status=405)
+    if request.method != "POST":
+        return JsonResponse({"error": "Only POST allowed"}, status=405)
 
-    rfid_code = request.POST.get('card_id')
-    zone_id = request.POST.get('zone_id')
+    rfid_code = request.POST.get("card_id")
+    zone_id = request.POST.get("zone_id")
 
     if not rfid_code or not zone_id:
-        return JsonResponse({'error': 'Missing card_id or zone_id'}, status=400)
+        return JsonResponse({"error": "Missing card_id or zone_id"}, status=400)
 
     try:
-        token = TokenID.objects.select_related('RUT').get(RFIDCode=rfid_code, is_token_enabled=True)
+        token = TokenID.objects.select_related("RUT").get(RFIDCode=rfid_code, is_token_enabled=True)
     except TokenID.DoesNotExist:
-        return JsonResponse({'access': False, 'reason': 'Invalid or disabled token'}, status=404)
+        return JsonResponse({"access": False, "reason": "Invalid or disabled token"}, status=404)
 
     try:
         zone = Zone.objects.get(id=zone_id)
     except Zone.DoesNotExist:
-        return JsonResponse({'access': False, 'reason': 'Zone not found'}, status=404)
+        return JsonResponse({"access": False, "reason": "Zone not found"}, status=404)
 
     # Recorremos los grupos del usuario
     for group in token.RUT.groups.all():
         if group.is_expired:
             continue
 
-        has_access = GroupHasAccessToZone.objects.filter(
-            group=group,
-            zone=zone,
-            is_active=True
-        ).exists()
+        has_access = GroupHasAccessToZone.objects.filter(group=group, zone=zone, is_active=True).exists()
 
         if has_access:
-            return JsonResponse({'access': True})
+            return JsonResponse({"access": True})
 
-    return JsonResponse({'access': False, 'reason': 'No active group with access to zone'})
+    return JsonResponse({"access": False, "reason": "No active group with access to zone"})

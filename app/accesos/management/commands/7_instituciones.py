@@ -1,5 +1,7 @@
 from django.core.management.base import BaseCommand
+
 from accesos.functions import get_mufasa_data
+
 
 class Command(BaseCommand):
     help = "Consulta las instituciones existentes en la API de MUFASA"
@@ -16,4 +18,3 @@ class Command(BaseCommand):
             id_inst = inst.get("id_institucion", "Sin id")
             sigla = inst.get("sigla", "Sin sigla")
             self.stdout.write(f"- {id_inst}: {nombre}, {sigla}")
-            

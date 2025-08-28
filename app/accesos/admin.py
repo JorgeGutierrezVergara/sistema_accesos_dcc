@@ -11,10 +11,10 @@ from .models import (
     Person,
     PersonBelongsToGroup,
     Programa,
+    Request,
     Student,
     TokenID,
     Zone,
-    Request,
 )
 
 
@@ -118,6 +118,7 @@ class ProgramaAdmin(admin.ModelAdmin):
         "mufasa_id",
     )
     search_fields = ("nombre",)
+
 
 @admin.register(Request)
 class RequestAdmin(admin.ModelAdmin):

@@ -44,11 +44,11 @@ class Command(BaseCommand):
             rut_alumno = str(persona["rut"])
             split_rut = list(rut_alumno)
             split_rut.reverse()
-            serie = [2,3,4,5,6,7]
+            serie = [2, 3, 4, 5, 6, 7]
             for i in range(len(split_rut)):
                 split_rut[i] = int(split_rut[i]) * serie[i % len(serie)]
             total = sum(split_rut)
-            dv = 11 - (total % 11) 
+            dv = 11 - (total % 11)
             rut_final = f"{rut_alumno}{dv if dv < 10 else 'K' if dv == 10 else 0}"
 
             estudiante, created = Student.objects.update_or_create(
