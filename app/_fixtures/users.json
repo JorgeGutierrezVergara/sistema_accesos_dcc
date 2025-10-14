@@ -155,5 +155,56 @@
     "groups": [],
     "user_permissions": []
   }
+},
+{
+  "model": "users.customuser",
+  "pk": 8,
+  "fields": {
+    "password": "",
+    "last_login": "2025-10-13T19:45:00.564Z",
+    "is_superuser": true,
+    "username": "20460168",
+    "first_name": "Jorge Tomas",
+    "last_name": "Gutierrez Vergara",
+    "email": "jorgegutierrezvergara@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-09-01T06:46:02.278Z",
+    "url_foto": null,
+    "alias": "Jorge Gutiérrez Vergara",
+    "data": {
+      "email": "jorge.gutierrez.v@ing.uchile.cl",
+      "valid": true,
+      "persona": {
+        "rut": 20460168,
+        "foto": null,
+        "alias": "Jorge Gutiérrez Vergara",
+        "email": "jorgegutierrezvergara@gmail.com",
+        "genero": null,
+        "nombre1": "Jorge",
+        "nombre2": "Tomás",
+        "apellido1": "Gutiérrez",
+        "apellido2": "Vergara",
+        "estudiante": {
+          "is_estudiante_activo_mti": false,
+          "is_estudiante_activo_magister": false,
+          "is_estudiante_activo_doctorado": false,
+          "is_estudiante_activo_ingenieria": true
+        },
+        "funcionario": null,
+        "foto_oficial": "/media/personas/638cda95-ea48-4581-9e97-071e9da4e75f_iWbrCUb.jpg",
+        "is_estudiante": true,
+        "is_funcionario": false,
+        "get_nombre_reverso": "Gutiérrez Vergara, Jorge Tomás",
+        "get_nombre_completo": "Jorge Tomás Gutiérrez Vergara"
+      },
+      "username": "20460168",
+      "last_name": "Gutierrez Vergara",
+      "autorizado": true,
+      "first_name": "Jorge Tomas"
+    },
+    "groups": [],
+    "user_permissions": []
+  }
 }
 ]

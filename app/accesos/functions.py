@@ -36,7 +36,20 @@ def _get_all_data(url, token):
 
 
 def get_mufasa_data(endpoint):
-    return _get_all_data(settings.MUFASA_URL + endpoint, settings.MUFASA_TOKEN)
+   return _get_all_data(settings.MUFASA_URL + endpoint, settings.MUFASA_TOKEN)
+
+
+# # Versión Modificada para la Prueba Hardcode
+# def get_mufasa_data(endpoint):
+#     # credenciales
+#     hardcoded_url = "https://puente.test.dcc.uchile.cl/mufasa/ucampus/api/fcfm_mufasa/"
+#     hardcoded_token = "997db87638804dc2fb87c4994cc214758bc30182"
+
+#     url_completa = hardcoded_url.strip("/") + "/" + endpoint.strip("/")
+#     token = hardcoded_token
+#     print("--- ¡ATENCIÓN! EJECUTANDO PRUEBA HARDCODE DE CREDENCIALES ---")
+
+#     return _get_all_data(url_completa, token)
 
 
 def grouper(iterable, n=100):
