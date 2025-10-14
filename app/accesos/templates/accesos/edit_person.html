@@ -110,6 +110,46 @@
                         </thead>
                         <tbody id="tbody_tokens">
                             {% for token in tokens %}
+                              <tr id="check-token-{{ token.id }}-old">
+                                <!-- Columna código RFID con modo edición -->
+                                <td>
+                                  <span id="code-display-{{ token.id }}">{{ token.RFIDCode }}</span>
+                                  <input type="text"
+                                         id="code-input-{{ token.id }}"
+                                         class="form-control"
+                                         value="{{ token.RFIDCode }}"
+                                         style="display:none; width:150px;">
+                                </td>
+
+                                <!-- Botón Editar/Guardar -->
+                                <td>
+                                  <button type="button"
+                                          class="btn btn-sm btn-outline-primary"
+                                          id="edit-btn-{{ token.id }}"
+                                          onclick="editOldToken({{ token.id }})">
+                                      <i class="bi bi-pencil"></i> Editar
+                                  </button>
+                                </td>
+
+                                <!-- Switch habilitar -->
+                                <td>
+                                  <div class="form-check form-switch">
+                                      <input hidden
+                                            type="checkbox"
+                                            name="deshabilitar"
+                                            id="deshabilitar_{{ forloop.counter }}"
+                                            value="{{ token.id }}">
+                                      <input class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                            name="habilitar"
+                                            id="habilitar_{{ forloop.counter }}"
+                                            value="{{ token.id }}"
+                                            {% if token.is_token_enabled %}checked{% endif %}
+                                            onChange="toggleOldToken({{ forloop.counter }})" />
+                                    </div>
+                                </td>
+                               <!--
                                 <tr id="check-token-{{ token.id }}-old">
                                     <td id="code-{{ token.RFIDCode }}">{{ token.RFIDCode }}</td>
                                     <td>
@@ -128,7 +168,8 @@
                                                    {% if token.is_token_enabled %}checked{% endif %}
                                                    onChange="toggleOldToken({{ forloop.counter }})" />
                                         </div>
-                                    </td>
+                                    </td>-->
+                                    <!-- Checkbox seleccionar -->
                                     <td class="text-center">
                                         <input class="form-check-input"
                                                type="checkbox"
@@ -136,7 +177,7 @@
                                                value="{{ token.id }}-old"
                                                id="check_token_{{ forloop.counter }}">
                                     </td>
-                                </tr>
+                              </tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -754,6 +795,52 @@
   }
   
   formatRUT();
+
+  function editOldToken(id) {
+    const displayEl = document.getElementById(`code-display-${id}`);
+    const inputEl = document.getElementById(`code-input-${id}`);
+    const buttonEl = document.getElementById(`edit-btn-${id}`);
+
+    // Si está en modo "ver", pasamos a "editar"
+    if (inputEl.style.display === "none") {
+      displayEl.style.display = "none";
+      inputEl.style.display = "inline-block";
+      buttonEl.innerHTML = '<i class="bi bi-check-lg"></i> Guardar';
+      buttonEl.classList.remove('btn-outline-primary');
+      buttonEl.classList.add('btn-outline-success');
+    } 
+    else {
+      // Modo guardar
+      const newValue = inputEl.value.trim();
+
+      // Validación igual a tus tokens nuevos
+      if (!newValue) {
+        alert('El código RFID no puede estar vacío');
+        return;
+      }
+
+      const fakeInput = { value: newValue };
+      if (!checkTokenInput(fakeInput)) {
+        alert('Este token ya está en uso');
+        return;
+      }
+
+      // Actualiza la celda visualmente
+      displayEl.textContent = newValue;
+      displayEl.style.display = "inline";
+      inputEl.style.display = "none";
+      buttonEl.innerHTML = '<i class="bi bi-pencil"></i> Editar';
+      buttonEl.classList.remove('btn-outline-success');
+      buttonEl.classList.add('btn-outline-primary');
+
+      // Marca el cambio en hiddenForm (como haces con deleteToken)
+      const hiddenForm = document.getElementById('hiddenform');
+      const editDiv = document.createElement('div');
+      const hiddenInput = `<input type="text" name="edited_tokens" value="${id}-${newValue}">`;
+      editDiv.innerHTML = hiddenInput;
+      hiddenForm.appendChild(editDiv);
+    }
+  }
     </script>
     
 {% endblock content %}

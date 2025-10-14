@@ -137,6 +137,19 @@ def edit_person(request, id):
                 for _id in data.getlist("deleted_tokens"):
                     token = TokenID.objects.get(id=_id)
                     token.delete()
+                #editar token
+                for edited in data.getlist("edited_tokens"):
+                    try:
+                        token_id, new_code = edited.split("-", 1)
+                        # Validar que el nuevo código no esté repetido
+                        if TokenID.objects.filter(RFIDCode=new_code).exclude(id=token_id).exists():
+                            print(f"Código duplicado: {new_code}, se ignora.")
+                            continue
+                        token = TokenID.objects.get(id=token_id)
+                        token.RFIDCode = new_code
+                        token.save()
+                    except (ValueError, TokenID.DoesNotExist):
+                        continue
 
                 for token in data.getlist("tokens"):
                     token_array = token.split("-")
