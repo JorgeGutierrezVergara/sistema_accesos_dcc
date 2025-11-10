@@ -202,3 +202,38 @@ class Request(models.Model):
     visit_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, default="pendiente")
+
+
+### NUEVO ###
+
+class AccessLog(BaseModel):
+    """Registro de intentos de acceso al DCC"""
+    
+    class AccessResult(models.TextChoices):
+        GRANTED = 'granted', 'Acceso Concedido'
+        DENIED_TOKEN = 'denied_token', 'Token Inválido'
+        DENIED_ZONE = 'denied_zone', 'Zona No Encontrada'
+        DENIED_PERMISSION = 'denied_permission', 'Sin Permisos'
+        DENIED_EXPIRED = 'denied_expired', 'Grupo Expirado'
+        ERROR = 'error', 'Error del Sistema'
+    
+    rfid_code = models.CharField(max_length=50, db_index=True, verbose_name="Código RFID")
+    zone = models.ForeignKey(Zone, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Zona")
+    person = models.ForeignKey(Person, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Persona")
+    result = models.CharField(max_length=20, choices=AccessResult.choices, verbose_name="Resultado")
+    reason = models.TextField(blank=True, verbose_name="Motivo")
+    ip_address = models.GenericIPAddressField(null=True, blank=True, verbose_name="IP de Origen")
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name="Fecha y Hora")
+    
+    class Meta:
+        ordering = ['-timestamp']
+        verbose_name = "Log de Acceso"
+        verbose_name_plural = "Logs de Acceso"
+        indexes = [
+            models.Index(fields=['-timestamp', 'result']),
+            models.Index(fields=['person', '-timestamp']),
+        ]
+    
+    def __str__(self):
+        person_name = self.person.name if self.person else "Desconocido"
+        return f"{person_name} - {self.get_result_display()} - {self.timestamp}"

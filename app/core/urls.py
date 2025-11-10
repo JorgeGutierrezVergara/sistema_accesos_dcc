@@ -22,6 +22,8 @@ urlpatterns = [
     path("", include("accesos.urls")),
     path("accesos/", include("accesos.urls")),
     path("api/v0", include("api_cards.urls")),
+    #cambio
+    path("api/", include("accesos.urls"))
 ]
 
 if settings.DEBUG:
