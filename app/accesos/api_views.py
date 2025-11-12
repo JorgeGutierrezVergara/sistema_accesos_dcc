@@ -215,7 +215,7 @@ def check_access(request):
 
 @api_view(['GET'])
 
-#@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def get_person_permissions(request, rut):
     """
     Obtiene todos los permisos de una persona por RUT.
@@ -285,7 +285,7 @@ def get_person_permissions(request, rut):
 
 
 @api_view(['GET'])
-#@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def get_access_logs(request):
     """
     Obtiene el historial de logs de acceso con filtros.
@@ -367,7 +367,7 @@ def get_access_logs(request):
 
 
 @api_view(['GET'])
-#@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def get_access_stats(request):
     """
     Obtiene estadísticas de accesos.

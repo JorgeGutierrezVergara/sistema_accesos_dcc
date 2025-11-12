@@ -7,10 +7,12 @@ Guardar en: app/accesos/management/commands/3_upd_estudiantes.py
 import logging
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
-from accesos.functions import get_mufasa_data, grouper
-from accesos.models import Parametro, Programa, Student
+from accesos.functions import get_mufasa_data, grouper, get_tui_rfid_codes_batch
+from accesos.models import Parametro, Programa, Student, TokenID
 
 logger = logging.getLogger(__name__)
+
+
 
 
 class Command(BaseCommand):
@@ -21,11 +23,17 @@ class Command(BaseCommand):
             '--batch-size',
             type=int,
             default=100,
-            help='Cantidad de RUTs por consulta (default: 100)'
+            help='Cantidad de RUTs por consulta a Mufasa (default: 100)'
+        )
+        parser.add_argument(
+            '--skip-tui',
+            action='store_true',
+            help='Omitir consulta de códigos RFID de TUIs'
         )
 
     def handle(self, *args, **options):
         batch_size = options['batch_size']
+        skip_tui = options['skip_tui']
         
         periodo_actual = Parametro.objects.get(identificador="periodo_actual").valor
         print(f"Actualizando estudiantes para el periodo {periodo_actual}")
@@ -39,7 +47,7 @@ class Command(BaseCommand):
         # ============================================
         # REQUEST 1: Obtener todas las carreras_alumnos
         # ============================================
-        print("\n[1/2] Consultando carreras_alumnos...")
+        print("\n[1/4] Consultando carreras_alumnos...")
         carreras_alumnos = get_mufasa_data("/carreras_alumnos")
         
         # Filtrar solo los de programas válidos
@@ -61,14 +69,13 @@ class Command(BaseCommand):
         # ============================================
         # REQUEST 2+: Obtener personas EN LOTES
         # ============================================
-        print(f"\n[2/2] Consultando personas en lotes de {batch_size}...")
+        print(f"\n[2/4] Consultando personas en lotes de {batch_size}...")
         
         todas_personas = []
         lotes = list(grouper(ruts_alumnos, batch_size))
         total_lotes = len(lotes)
         
         for i, lote_ruts in enumerate(lotes, 1):
-            # Construir query string con múltiples RUTs
             ruts_query = "&".join([f"rut[]={int(rut)}" for rut in lote_ruts])
             
             print(f"  Lote {i}/{total_lotes} ({len(lote_ruts)} RUTs)...", end=" ")
@@ -85,12 +92,35 @@ class Command(BaseCommand):
         print(f"\n✅ Total de personas obtenidas: {len(todas_personas)}")
 
         # ============================================
+        # NUEVO: Obtener códigos RFID de TUIs
+        # ============================================
+        rfid_por_rut = {}
+        
+        if not skip_tui:
+            print(f"\n[3/4] Consultando códigos RFID de TUIs...")
+            print("⚠️  Esto puede tomar varios minutos (rate limiting activo)")
+            
+            # Extraer RUTs sin DV
+            ruts_para_tui = [str(p['rut']) for p in todas_personas]
+            
+            try:
+                rfid_por_rut = get_tui_rfid_codes_batch(ruts_para_tui, delay=0.2)
+                print(f"✅ {len(rfid_por_rut)} códigos RFID obtenidos de {len(ruts_para_tui)}")
+            except Exception as e:
+                print(f"❌ Error al consultar TUIs: {e}")
+                logger.error(f"Error al consultar TUIs: {e}")
+        else:
+            print(f"\n[3/4] ⏭️  Omitiendo consulta de TUIs (--skip-tui)")
+
+        # ============================================
         # Crear/Actualizar estudiantes en la BD
         # ============================================
-        print("\n[3/3] Creando/actualizando estudiantes en BD...")
+        print(f"\n[4/4] Creando/actualizando estudiantes en BD...")
         
         creados = 0
         actualizados = 0
+        tokens_creados = 0
+        tokens_actualizados = 0
         errores = 0
 
         for persona in todas_personas:
@@ -128,12 +158,25 @@ class Command(BaseCommand):
                 
                 if created:
                     creados += 1
-                    if creados <= 5:  # Solo mostrar los primeros 5
-                        logger.info(f"✅ Creado: {estudiante.name} ({estudiante.RUT})")
                 else:
                     actualizados += 1
-                    if actualizados <= 5:  # Solo mostrar los primeros 5
-                        logger.info(f"🔁 Actualizado: {estudiante.name} ({estudiante.RUT})")
+                
+                # NUEVO: Crear/actualizar token RFID si se obtuvo de la API
+                if rut_alumno in rfid_por_rut:
+                    codigo_rfid = rfid_por_rut[rut_alumno]
+                    
+                    token, token_created = TokenID.objects.update_or_create(
+                        RFIDCode=codigo_rfid,
+                        defaults={
+                            'RUT': estudiante,
+                            'is_token_enabled': True
+                        }
+                    )
+                    
+                    if token_created:
+                        tokens_creados += 1
+                    else:
+                        tokens_actualizados += 1
                         
             except Exception as e:
                 errores += 1
@@ -144,11 +187,16 @@ class Command(BaseCommand):
         print("\n" + "="*60)
         print("RESUMEN DE ACTUALIZACIÓN")
         print("="*60)
-        print(f"Total de requests a Mufasa: ~{1 + total_lotes} requests")
-        print(f"Estudiantes creados:        {creados}")
-        print(f"Estudiantes actualizados:   {actualizados}")
-        print(f"Errores:                    {errores}")
-        print(f"Total procesados:           {creados + actualizados}")
+        print(f"Total de requests a Mufasa:  ~{1 + total_lotes} requests")
+        if not skip_tui:
+            print(f"Total de requests a API TUI:  {len(ruts_para_tui)} requests")
+        print(f"Estudiantes creados:          {creados}")
+        print(f"Estudiantes actualizados:     {actualizados}")
+        if not skip_tui:
+            print(f"Tokens RFID creados:          {tokens_creados}")
+            print(f"Tokens RFID actualizados:     {tokens_actualizados}")
+        print(f"Errores:                      {errores}")
+        print(f"Total procesados:             {creados + actualizados}")
         print("="*60)
         
         if errores > 0:
