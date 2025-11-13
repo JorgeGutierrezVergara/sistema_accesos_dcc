@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from django.conf import settings
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,6 +14,13 @@ from core.utils import update_api
 
 from .forms import PersonForm, RequestForm, ZoneForm
 from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, Request, TokenID, Zone
+
+
+# Decorador personalizado para verificar si el usuario es admin
+def is_admin(user):
+    return user.is_authenticated and (user.is_staff or user.is_superuser)
+
+admin_required = user_passes_test(is_admin, login_url='/accesos/home')
 
 
 class IndexView(TemplateView):
@@ -29,13 +36,22 @@ class ZoneCreateView(CreateView):
 
 @login_required
 def index(request):
+    # Verificar si el usuario es admin
+    is_user_admin = request.user.is_staff or request.user.is_superuser
+    
+    # Si no es admin, redirigir a la vista de solicitud
+    if not is_user_admin:
+        return render(request, "accesos/home.html", {"is_admin": False})
+    
+    # Si es admin, mostrar el dashboard completo
     if request.method == "POST":
         # Recibir la request al hacer click en el botón de update
         data = request.POST
         print("data: ", data)
-        if data.update:
+        if data.get("update"):
             update_api()
             return HttpResponseRedirect("/accesos/home")
+            
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
     last_log = LogUpdate.objects.all().last()
@@ -45,18 +61,22 @@ def index(request):
         delta_date = datetime.strptime(now, format) - datetime.strptime(last_log_date, format)
         if delta_date.days > 3:
             last_upd = str(delta_date.days) + " días."
-
         else:
             last_upd = str(delta_date.days * 24 + int(delta_date.seconds / (60 * 60))) + " hora(s)."
-
     else:
         last_upd = -1
-    dicc = {"usuario": "Juanito Perez", "tiempo": last_upd}
+        
+    dicc = {
+        "usuario": "Juanito Perez", 
+        "tiempo": last_upd,
+        "is_admin": is_user_admin
+    }
 
     return render(request, "accesos/home.html", dicc)
 
 
 @login_required
+@admin_required
 def admin_person(request, error=""):
     if request.method == "POST":
         data = request.POST
@@ -113,6 +133,7 @@ def admin_person(request, error=""):
 
 
 @login_required
+@admin_required
 def edit_person(request, id):
     person = Person.objects.filter(id=id)
     if request.method == "POST":
@@ -200,6 +221,7 @@ def edit_person(request, id):
 
 
 @login_required
+@admin_required
 def create_person(request):
     if request.method == "POST":
         data = request.POST
@@ -241,6 +263,7 @@ def create_person(request):
 
 
 @login_required
+@admin_required
 def admin_group(request):
     pag = int(request.GET.get("page", 1))
     if request.method == "POST":
@@ -329,6 +352,7 @@ def admin_group(request):
 
 
 @login_required
+@admin_required
 def edit_group(request, id):
     group = get_object_or_404(Group, id=id)
 
@@ -385,6 +409,7 @@ def edit_group(request, id):
 
 
 @login_required
+@admin_required
 def create_group(request):
     if request.method == "POST":
         data = request.POST
@@ -417,6 +442,7 @@ def create_group(request):
 
 
 @login_required
+@admin_required
 def admin_zone(request):
     pag = int(request.GET.get("page", 1))
 
@@ -456,6 +482,7 @@ def admin_zone(request):
 
 
 @login_required
+@admin_required
 def edit_zone(request, id):
     zone = Zone.objects.filter(id=id)
     if request.method == "POST":
@@ -487,6 +514,7 @@ def edit_zone(request, id):
 
 
 @login_required
+@admin_required
 def create_zone(request):
     if request.method == "POST":
         data = request.POST
@@ -509,6 +537,7 @@ def create_zone(request):
 
 
 @login_required
+@admin_required
 def admin_access(request):
     pag = int(request.GET.get("page", 1))
 
@@ -559,6 +588,7 @@ def admin_access(request):
 
 
 @login_required
+@admin_required
 def edit_access(request, id):
     access = Access.objects.filter(id=id)
     if request.method == "POST":
@@ -583,6 +613,7 @@ def edit_access(request, id):
 
 
 @login_required
+@admin_required
 def create_access(request):
     if request.method == "POST":
         data = request.POST
@@ -616,12 +647,14 @@ def create_request(request):
 
 
 @login_required
+@admin_required
 def list_requests(request):
     requests = Request.objects.all().order_by("-created_at")
     return render(request, "accesos/list_requests.html", {"requests": requests})
 
 
 @login_required
+@admin_required
 def accept_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
 
@@ -641,6 +674,7 @@ def accept_request(request, request_id):
 
 
 @login_required
+@admin_required
 def reject_request(request, request_id):
     req = get_object_or_404(Request, id=request_id)
     req.delete()
