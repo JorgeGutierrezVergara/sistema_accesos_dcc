@@ -16,17 +16,19 @@ services:
             interval: 10s
             timeout: 5s
             retries: 5
+    
     django:
         container_name: control_accesos
         build: 
             context: ../
             dockerfile: .docker/app/Dockerfile
             target: develop
-        # command: ["sh", "-c", "python -m debugpy --wait-for-client --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8000 --settings=core.settings.docker --nothreading"]
         command: ["sh", "-c", "python -m debugpy --listen 0.0.0.0:5678 manage.py runserver 0.0.0.0:8000 --settings=core.settings.docker --nothreading"]
         tty: true
         stdin_open: true
         restart: always
+        extra_hosts:
+            - "api-test.uchile.cl:172.31.3.38"  # <-- AGREGAR ESTA LÍNEA
         volumes:
             - ../app/:/app/:cached
             - ../app/_media/:/media/:cached

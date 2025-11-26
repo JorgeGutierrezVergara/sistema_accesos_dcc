@@ -97,7 +97,7 @@ def get_tui_rfid_code(rut_sin_dv):
         return None
 
 
-def get_tui_rfid_codes_batch(ruts_sin_dv, delay=0.1):
+def get_tui_rfid_codes_batch(rut_completo, delay=0.1):
     """
     Obtiene códigos RFID de TUIs para múltiples RUTs.
     
@@ -111,9 +111,9 @@ def get_tui_rfid_codes_batch(ruts_sin_dv, delay=0.1):
     import time
     
     resultado = {}
-    total = len(ruts_sin_dv)
+    total = len(rut_completo)
     
-    for i, rut in enumerate(ruts_sin_dv, 1):
+    for i, rut in enumerate(rut_completo, 1):
         print(f"  Consultando TUI {i}/{total}...", end=" ")
         
         codigo = get_tui_rfid_code(rut)

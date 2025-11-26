@@ -28,6 +28,7 @@ class Command(BaseCommand):
         parser.add_argument(
             '--skip-tui',
             action='store_true',
+            default=False,
             help='Omitir consulta de códigos RFID de TUIs'
         )
 
@@ -100,8 +101,25 @@ class Command(BaseCommand):
             print(f"\n[3/4] Consultando códigos RFID de TUIs...")
             print("⚠️  Esto puede tomar varios minutos (rate limiting activo)")
             
-            # Extraer RUTs sin DV
-            ruts_para_tui = [str(p['rut']) for p in todas_personas]
+            # Extraer RUTs CON DV
+            ruts_para_tui = []
+            for persona in todas_personas:
+                rut_sin_dv = str(persona["rut"])
+                
+                # Calcular DV
+                split_rut = list(rut_sin_dv)
+                split_rut.reverse()
+                serie = [2, 3, 4, 5, 6, 7]
+                
+                for j in range(len(split_rut)):
+                    split_rut[j] = int(split_rut[j]) * serie[j % len(serie)]
+                
+                total = sum(split_rut)
+                dv = 11 - (total % 11)
+                
+                # RUT completo con DV (10 dígitos con ceros adelante)
+                rut_con_dv = f"{rut_sin_dv}{dv if dv < 10 else 'K' if dv == 10 else 0}"
+                ruts_para_tui.append(rut_con_dv)
             
             try:
                 rfid_por_rut = get_tui_rfid_codes_batch(ruts_para_tui, delay=0.2)
@@ -162,8 +180,8 @@ class Command(BaseCommand):
                     actualizados += 1
                 
                 # NUEVO: Crear/actualizar token RFID si se obtuvo de la API
-                if rut_alumno in rfid_por_rut:
-                    codigo_rfid = rfid_por_rut[rut_alumno]
+                if rut_final in rfid_por_rut:
+                    codigo_rfid = rfid_por_rut[rut_final]
                     
                     token, token_created = TokenID.objects.update_or_create(
                         RFIDCode=codigo_rfid,
