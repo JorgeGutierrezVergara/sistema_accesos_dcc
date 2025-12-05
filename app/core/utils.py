@@ -1,14 +1,7 @@
-import requests
-from django.conf import settings
-from django.core.management import CommandError, call_command
-from django.http import JsonResponse
-
-from accesos.functions import get_mufasa_data
-from accesos.models import Group, LogUpdate, Parametro, Person, Programa, Student, TokenID
+from django.core.management import call_command
 
 
 def update_api():
-    url = settings.MUFASA_URL
     try:
         print("Updating api...")
         call_command("1_upd_periodo_activo")

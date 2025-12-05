@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from django.conf import settings
-from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -20,7 +20,8 @@ from .models import Access, Group, GroupHasAccessToZone, LogUpdate, Person, Requ
 def is_admin(user):
     return user.is_authenticated and (user.is_staff or user.is_superuser)
 
-admin_required = user_passes_test(is_admin, login_url='/accesos/home')
+
+admin_required = user_passes_test(is_admin, login_url="/accesos/home")
 
 
 class IndexView(TemplateView):
@@ -38,11 +39,11 @@ class ZoneCreateView(CreateView):
 def index(request):
     # Verificar si el usuario es admin
     is_user_admin = request.user.is_staff or request.user.is_superuser
-    
+
     # Si no es admin, redirigir a la vista de solicitud
     if not is_user_admin:
         return render(request, "accesos/home.html", {"is_admin": False})
-    
+
     # Si es admin, mostrar el dashboard completo
     if request.method == "POST":
         # Recibir la request al hacer click en el botón de update
@@ -51,7 +52,7 @@ def index(request):
         if data.get("update"):
             update_api()
             return HttpResponseRedirect("/accesos/home")
-            
+
     format = "%d/%m/%Y %H:%M:%S"
     now = datetime.now().strftime(format)
     last_log = LogUpdate.objects.all().last()
@@ -65,12 +66,8 @@ def index(request):
             last_upd = str(delta_date.days * 24 + int(delta_date.seconds / (60 * 60))) + " hora(s)."
     else:
         last_upd = -1
-        
-    dicc = {
-        "usuario": "Juanito Perez", 
-        "tiempo": last_upd,
-        "is_admin": is_user_admin
-    }
+
+    dicc = {"usuario": "Juanito Perez", "tiempo": last_upd, "is_admin": is_user_admin}
 
     return render(request, "accesos/home.html", dicc)
 
@@ -158,7 +155,7 @@ def edit_person(request, id):
                 for _id in data.getlist("deleted_tokens"):
                     token = TokenID.objects.get(id=_id)
                     token.delete()
-                #editar token
+                # editar token
                 for edited in data.getlist("edited_tokens"):
                     try:
                         token_id, new_code = edited.split("-", 1)
@@ -302,55 +299,6 @@ def admin_group(request):
         return render(request, "accesos/admin_group.html", dicc)
 
 
-# @login_required
-# def edit_group(request, id):
-#     group = Group.objects.filter(id=id)[0]
-#     if request.method == "POST":
-#         data = request.POST
-#         print("data: ", data)
-#         try:
-#             with transaction.atomic():
-#                 if name := data.get("group_name"):
-#                     group.nombre = name
-#                     group.slug_name = slugify(name)
-
-#                 group.descripcion = data.get("description")
-
-#                 if date := data.get("expiration_date"):
-#                     group.expiration_date = date
-#                 else:
-#                     group.expiration_date = None
-
-#                 group.save()
-
-#                 if added_persons := data.get("persons"):
-#                     for _id in added_persons.split(","):
-#                         person = Person.objects.get(id=_id)
-#                         group.person_set.add(person)
-
-#                 if deleted_persons := data.get("deleted_persons"):
-#                     for _id in deleted_persons.split(","):
-#                         person = Person.objects.get(id=_id)
-#                         group.person_set.remove(person)
-
-#                 for _id in data.getlist("zones"):
-#                     zone = Zone.objects.get(id=_id)
-#                     GroupHasAccessToZone.objects.get_or_create(zone=zone, group=group, is_active=True)
-
-#                 for _id in data.getlist("deleted_zones"):
-#                     group_zone = GroupHasAccessToZone.objects.get(zone=_id, group=group)
-#                     group_zone.delete()
-
-#                 return HttpResponseRedirect("/accesos/groups")
-#         except IntegrityError as e:
-#             print(repr(e))
-
-#     persons = Person.objects.order_by("name").all()
-#     zones = Zone.objects.all()
-#     formattedDate = group.expiration_date.strftime("%Y-%m-%d") if group.expiration_date else ""
-#     return render(request, "accesos/edit_group.html", {"group": group, "persons": persons, "zones": zones, "expiration_date": formattedDate})
-
-
 @login_required
 @admin_required
 def edit_group(request, id):
@@ -387,9 +335,8 @@ def edit_group(request, id):
 
             return redirect("accesos:admin_group")
 
-        except IntegrityError as e:
+        except IntegrityError:
             pass
-            # messages.error(request, f"Ocurrió un error al guardar: {e}")
 
     # GET: carga datos para el formulario
     persons = Person.objects.order_by("name")

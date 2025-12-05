@@ -1,33 +1,39 @@
 {% extends 'base.html' %}
+
 {% load humanize %}
+
 {% block title %}
-<title>Inicio</title>
+
+    <title>Inicio</title>
 {% endblock title %}
+
 {% block content %}
 
-{% if user.is_staff or user.is_superuser %}
-    <!-- VISTA PARA ADMINISTRADORES -->
-    <div class="container-fluid my-4">
-        <h1>Bienvenido al control de accesos DCC</h1>
-        <div class="p-3 my-4 bg-dcc-red" style="border-radius: 5px">
-            <h2>Atención: La actualización puede tomar varios minutos.</h2>
-            <p>Información: Actualizar API obtiene desde MUFASA los alumnos con código DCC y alumnos que se encuentren cursando CC3001 (Algoritmos y estructuras de Datos) y CC3101 (Matemáticas Discretas para la Computación). </p>
+    {% if user.is_staff or user.is_superuser %}
+        <!-- VISTA PARA ADMINISTRADORES -->
+        <div class="container-fluid my-4">
+            <h1>Bienvenido al control de accesos DCC</h1>
+            <div class="p-3 my-4 bg-dcc-red" style="border-radius: 5px">
+                <h2>Atención: La actualización puede tomar varios minutos.</h2>
+                <p>
+                    Información: Actualizar API obtiene desde MUFASA los alumnos con código DCC y alumnos que se encuentren cursando CC3001 (Algoritmos y estructuras de Datos) y CC3101 (Matemáticas Discretas para la Computación).
+                </p>
+            </div>
+            <form method="POST" onsubmit="showSpinner()">
+                {% csrf_token %}
+                <input hidden type="text" value="true" name="update" />
+                <button type="submit" id="update_button" class="btn btn-primary">
+                    <span id="loader"
+                          class="spinner-border spinner-border-sm"
+                          role="status"
+                          aria-hidden="true"
+                          hidden></span>
+                    <span id="initial-text">Actualizar API</span>
+                    <span id="loading-text" hidden>Actualizando...</span>
+                </button>
+            </form>
         </div>
-        <form method="POST" onsubmit="showSpinner()">
-            {% csrf_token %}
-            <input hidden type="text" value="true" name="update" />
-            <button type="submit" id="update_button" class="btn btn-primary">
-                <span id="loader"
-                      class="spinner-border spinner-border-sm"
-                      role="status"
-                      aria-hidden="true"
-                      hidden></span>
-                <span id="initial-text">Actualizar API</span>
-                <span id="loading-text" hidden>Actualizando...</span>
-            </button>
-        </form>
-    </div>
-    <script>
+        <script>
         const showSpinner = () => {
             const button = document.getElementById("update_button");
             const initialText = document.getElementById("initial-text");
@@ -38,25 +44,27 @@
             button.disabled = true;
             loader.hidden = false;
         };
-    </script>
-{% else %}
-    <!-- VISTA PARA USUARIOS NORMALES -->
-    <div class="container-fluid my-4">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <h1 class="text-center mb-4">Sistema de Control de Accesos DCC</h1>
-                <div class="alert alert-info">
-                    <h5><i class="bi bi-info-circle"></i> Información</h5>
-                    <p class="mb-0">Bienvenido. Para solicitar acceso temporal al DCC, por favor utilice el siguiente formulario.</p>
-                </div>
-                <div class="text-center">
-                    <a href="{% url 'accesos:create_request' %}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-pencil-square"></i> Crear Solicitud de Acceso
-                    </a>
+        </script>
+    {% else %}
+        <!-- VISTA PARA USUARIOS NORMALES -->
+        <div class="container-fluid my-4">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <h1 class="text-center mb-4">Sistema de Control de Accesos DCC</h1>
+                    <div class="alert alert-info">
+                        <h5>
+                            <i class="bi bi-info-circle"></i> Información
+                        </h5>
+                        <p class="mb-0">Bienvenido. Para solicitar acceso temporal al DCC, por favor utilice el siguiente formulario.</p>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'accesos:create_request' %}"
+                           class="btn btn-primary btn-lg">
+                            <i class="bi bi-pencil-square"></i> Crear Solicitud de Acceso
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-{% endif %}
-
+    {% endif %}
 {% endblock content %}

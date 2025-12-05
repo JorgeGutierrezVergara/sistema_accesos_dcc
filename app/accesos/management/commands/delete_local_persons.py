@@ -2,7 +2,9 @@
 Comando para eliminar personas cargadas localmente (is_local=True)
 Guardar en: app/accesos/management/commands/delete_local_persons.py
 """
+
 from django.core.management.base import BaseCommand
+
 from accesos.models import Person, TokenID
 
 
@@ -11,9 +13,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            '--confirm',
-            action='store_true',
-            help='Confirmar eliminación sin pedir confirmación interactiva',
+            "--confirm",
+            action="store_true",
+            help="Confirmar eliminación sin pedir confirmación interactiva",
         )
 
     def handle(self, *args, **options):
@@ -26,19 +28,19 @@ class Command(BaseCommand):
             return
 
         self.stdout.write(self.style.WARNING(f"⚠️  Se encontraron {count} personas locales"))
-        
+
         # Mostrar algunas personas a eliminar
         self.stdout.write("\nEjemplos de personas a eliminar:")
         for person in local_persons[:5]:
             self.stdout.write(f"  - {person.name} ({person.RUT})")
-        
+
         if count > 5:
             self.stdout.write(f"  ... y {count - 5} más")
 
         # Confirmar acción
-        if not options['confirm']:
+        if not options["confirm"]:
             confirm = input(f"\n¿Deseas eliminar estas {count} personas locales? (yes/no): ")
-            if confirm.lower() not in ['yes', 'y', 'si', 's']:
+            if confirm.lower() not in ["yes", "y", "si", "s"]:
                 self.stdout.write(self.style.ERROR("❌ Operación cancelada"))
                 return
 

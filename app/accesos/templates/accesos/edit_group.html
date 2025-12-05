@@ -1,166 +1,199 @@
 {% extends 'base.html' %}
+
 {% load humanize %}
 
 {% block title %}
-  <title>Editar Grupo</title>
+
+    <title>Editar Grupo</title>
 {% endblock title %}
 
 {% block content %}
-<div class="container-fluid mt-4">
-  <button class="btn btn-secondary mb-3" onclick="location.href='{% url 'accesos:admin_group' %}'">← Volver</button>
-  <h1>Editar Grupo: {{ group.name }}</h1>
-  <form method="post" onsubmit="return validateForm()">
-    {% csrf_token %}
-    <fieldset class="border p-4 mb-4">
-      <legend>Información del Grupo</legend>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="group_name" class="form-label">Nombre <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" id="group_name" name="group_name" value="{{ group.name }}" required>
-        </div>
-        <div class="col-md-4 mb-3">
-          <label for="description" class="form-label">Descripción</label>
-          <input type="text" class="form-control" id="description" name="description" value="{{ group.description }}">
-        </div>
-        <div class="col-md-4 mb-3">
-          <label for="expiration_date" class="form-label">Fecha de expiración</label>
-          <input type="date" class="form-control" id="expiration_date" name="expiration_date" value="{{ expiration_date }}">
-        </div>
-      </div>
-    </fieldset>
 
-    <fieldset class="border p-4 mb-4">
-      <legend>Administrar Personas</legend>
-      <div class="mb-2">
-        <button type="button" class="btn btn-sm btn-success me-2" data-bs-toggle="modal" data-bs-target="#modal_persons">
-          <i class="bi bi-plus-lg"></i> Añadir Personas
-        </button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="deletePerson()">
-          <i class="bi bi-trash"></i> Eliminar seleccionados
-        </button>
-      </div>
-      <table class="table table-striped">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th class="text-center">
-              Seleccionar
-              <input type="checkbox" id="check_all_persons" onclick="select_all_persons(this)">
-            </th>
-          </tr>
-        </thead>
-        <tbody id="tbody_persons">
-          {% for person in group.person_set.all %}
-            <tr id="row_person_{{ person.id }}">
-              <td>{{ person.name }}</td>
-              <td class="text-center">
-                <input type="checkbox" class="person-checkbox" value="{{ person.id }}">
-              </td>
-            </tr>
-            <input type="hidden" name="persons" value="{{ person.id }}" id="hidden_person_{{ person.id }}">
-          {% endfor %}
-        </tbody>
-      </table>
-    </fieldset>
-
-    <fieldset class="border p-4 mb-4">
-      <legend>Administrar Zonas</legend>
-      <div class="mb-2">
-        <button type="button" class="btn btn-sm btn-success me-2" data-bs-toggle="modal" data-bs-target="#modal_zones">
-          <i class="bi bi-plus-lg"></i> Añadir Zonas
-        </button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone()">
-          <i class="bi bi-trash"></i> Eliminar seleccionados
-        </button>
-      </div>
-      <table class="table table-striped">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th class="text-center">
-              Seleccionar
-              <input type="checkbox" id="check_all_zones" onclick="select_all_zones(this)">
-            </th>
-          </tr>
-        </thead>
-        <tbody id="tbody_zone">
-          {% for gz in group.grouphasaccesstozone_set.all %}
-            <tr id="row_zone_{{ gz.zone.id }}">
-              <td>{{ gz.zone.name }}</td>
-              <td>{{ gz.zone.description }}</td>
-              <td class="text-center">
-                <input type="checkbox" class="zone-checkbox" value="{{ gz.zone.id }}">
-              </td>
-            </tr>
-            <input type="hidden" name="zones" value="{{ gz.zone.id }}" id="hidden_zone_{{ gz.zone.id }}">
-          {% endfor %}
-        </tbody>
-      </table>
-    </fieldset>
-
-    <div class="mb-4">
-      <button type="submit" class="btn btn-primary">
-        <i class="bi bi-save"></i> Guardar Cambios
-      </button>
-      <a href="{% url 'accesos:admin_group' %}" class="btn btn-secondary ms-2">
-        Cancelar
-      </a>
+    <div class="container-fluid mt-4">
+        <button class="btn btn-secondary mb-3"
+                onclick="location.href='{% url 'accesos:admin_group' %}'">← Volver</button>
+        <h1>Editar Grupo: {{ group.name }}</h1>
+        <form method="post" onsubmit="return validateForm()">
+            {% csrf_token %}
+            <fieldset class="border p-4 mb-4">
+                <legend>Información del Grupo</legend>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="group_name" class="form-label">
+                            Nombre <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="group_name"
+                               name="group_name"
+                               value="{{ group.name }}"
+                               required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="description" class="form-label">Descripción</label>
+                        <input type="text"
+                               class="form-control"
+                               id="description"
+                               name="description"
+                               value="{{ group.description }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="expiration_date" class="form-label">Fecha de expiración</label>
+                        <input type="date"
+                               class="form-control"
+                               id="expiration_date"
+                               name="expiration_date"
+                               value="{{ expiration_date }}">
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="border p-4 mb-4">
+                <legend>Administrar Personas</legend>
+                <div class="mb-2">
+                    <button type="button"
+                            class="btn btn-sm btn-success me-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal_persons">
+                        <i class="bi bi-plus-lg"></i> Añadir Personas
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="deletePerson()">
+                        <i class="bi bi-trash"></i> Eliminar seleccionados
+                    </button>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th class="text-center">
+                                Seleccionar
+                                <input type="checkbox"
+                                       id="check_all_persons"
+                                       onclick="select_all_persons(this)">
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody_persons">
+                        {% for person in group.person_set.all %}
+                            <tr id="row_person_{{ person.id }}">
+                                <td>{{ person.name }}</td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="person-checkbox" value="{{ person.id }}">
+                                </td>
+                            </tr>
+                            <input type="hidden"
+                                   name="persons"
+                                   value="{{ person.id }}"
+                                   id="hidden_person_{{ person.id }}">
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </fieldset>
+            <fieldset class="border p-4 mb-4">
+                <legend>Administrar Zonas</legend>
+                <div class="mb-2">
+                    <button type="button"
+                            class="btn btn-sm btn-success me-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modal_zones">
+                        <i class="bi bi-plus-lg"></i> Añadir Zonas
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone()">
+                        <i class="bi bi-trash"></i> Eliminar seleccionados
+                    </button>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th class="text-center">
+                                Seleccionar
+                                <input type="checkbox" id="check_all_zones" onclick="select_all_zones(this)">
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody_zone">
+                        {% for gz in group.grouphasaccesstozone_set.all %}
+                            <tr id="row_zone_{{ gz.zone.id }}">
+                                <td>{{ gz.zone.name }}</td>
+                                <td>{{ gz.zone.description }}</td>
+                                <td class="text-center">
+                                    <input type="checkbox" class="zone-checkbox" value="{{ gz.zone.id }}">
+                                </td>
+                            </tr>
+                            <input type="hidden"
+                                   name="zones"
+                                   value="{{ gz.zone.id }}"
+                                   id="hidden_zone_{{ gz.zone.id }}">
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </fieldset>
+            <div class="mb-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar Cambios
+                </button>
+                <a href="{% url 'accesos:admin_group' %}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+            <div id="hiddenform" hidden></div>
+        </form>
     </div>
-
-    <div id="hiddenform" hidden></div>
-  </form>
-</div>
-
-<!-- Modal Personas -->
-<div class="modal fade" id="modal_persons" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Agregar Personas</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <input type="text" id="search_person" class="form-control mb-2" placeholder="Buscar por nombre o RUT..." oninput="filterPersons()">
-        <select id="select_person" class="form-select" multiple size="8">
-          {% for person in persons %}
-            <option value="{{ person.id }}" data-rut="{{ person.RUT }}">{{ person.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-success" onclick="add_person()" data-bs-dismiss="modal">Agregar seleccionados</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-      </div>
+    <!-- Modal Personas -->
+    <div class="modal fade" id="modal_persons" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar Personas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text"
+                           id="search_person"
+                           class="form-control mb-2"
+                           placeholder="Buscar por nombre o RUT..."
+                           oninput="filterPersons()">
+                    <select id="select_person" class="form-select" multiple size="8">
+                        {% for person in persons %}<option value="{{ person.id }}" data-rut="{{ person.RUT }}">{{ person.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-success"
+                            onclick="add_person()"
+                            data-bs-dismiss="modal">Agregar seleccionados</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
-
-<!-- Modal Zonas -->
-<div class="modal fade" id="modal_zones" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Agregar Zonas</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <select id="select_zone" class="form-select">
-          <option value="" selected>Seleccione una opción</option>
-          {% for zone in zones %}
-            <option value="{{ zone.id }}" data-description="{{ zone.description|escapejs }}">{{ zone.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-success" onclick="add_zone()" data-bs-dismiss="modal">Agregar</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-      </div>
+    <!-- Modal Zonas -->
+    <div class="modal fade" id="modal_zones" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar Zonas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <select id="select_zone" class="form-select">
+                        <option value="" selected>Seleccione una opción</option>
+                        {% for zone in zones %}
+                            <option value="{{ zone.id }}"
+                                    data-description="{{ zone.description|escapejs }}">{{ zone.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-success"
+                            onclick="add_zone()"
+                            data-bs-dismiss="modal">Agregar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
-
-<script>
+    <script>
 function filterPersons() {
   const filtro = document.getElementById('search_person').value.toLowerCase();
   document.querySelectorAll('#select_person option').forEach(opt => {
@@ -188,7 +221,7 @@ function add_person() {
     tr.innerHTML = `
       <td>${opt.text}</td>
       <td class="text-center">
-        <input type="checkbox" class="person-checkbox" value="${id}"/>
+        <input type="checkbox" class="person-checkbox" value="${id}" />
       </td>
     `;
     tbody.appendChild(tr);
@@ -237,7 +270,7 @@ function add_zone() {
     <td>${opt.text}</td>
     <td>${opt.dataset.description}</td>
     <td class="text-center">
-      <input type="checkbox" class="zone-checkbox" value="${id}"/>
+      <input type="checkbox" class="zone-checkbox" value="${id}" />
     </td>
   `;
   document.getElementById('tbody_zone').appendChild(tr);
@@ -283,5 +316,5 @@ function validateForm() {
   return true;
 }
 
-</script>
+    </script>
 {% endblock content %}

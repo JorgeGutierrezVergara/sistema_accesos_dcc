@@ -3,6 +3,7 @@
 {% load humanize %}
 
 {% block title %}
+
     <title>Crear Grupo</title>
 {% endblock title %}
 
@@ -153,84 +154,64 @@
                     <div id="hiddenform" hidden></div>
                 </form>
             </fieldset>
-
             <!-- Modal Personas -->
             <div class="modal" id="modal_persons">
-              <div class="modal-dialog">
-                <div class="modal-content">
-
-                  <div class="modal-header">
-                    <h4 class="modal-title">Agregar Persona</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                  </div>
-
-                  <div class="modal-body">
-                    <p>Seleccione las personas que desea agregar</p>
-                    <input
-                      type="text"
-                      id="search_person"
-                      class="form-control mb-2"
-                      placeholder="Buscar por nombre o RUT..."
-                      oninput="filterPersons()"
-                    />
-                    <select
-                      class="form-select"
-                      id="select_person"
-                      multiple
-                      size="8"
-                    >
-                      {% for person in persons %}
-                        <option value="{{ person.id }}" data-rut="{{ person.RUT }}">{{ person.name }}</option>
-                      {% endfor %}
-                    </select>
-                  </div>
-
-                  <div class="modal-footer">
-                    <button
-                      type="button"
-                      class="btn btn-success"
-                      onclick="add_person()"
-                      data-bs-dismiss="modal"
-                    >Agregar seleccionados</button>
-                    <button
-                      type="button"
-                      class="btn btn-danger"
-                      data-bs-dismiss="modal"
-                    >Cancelar</button>
-                  </div>
-
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">Agregar Persona</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Seleccione las personas que desea agregar</p>
+                            <input type="text"
+                                   id="search_person"
+                                   class="form-control mb-2"
+                                   placeholder="Buscar por nombre o RUT..."
+                                   oninput="filterPersons()" />
+                            <select class="form-select" id="select_person" multiple size="8">
+                                {% for person in persons %}<option value="{{ person.id }}" data-rut="{{ person.RUT }}">{{ person.name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onclick="add_person()"
+                                    data-bs-dismiss="modal">Agregar seleccionados</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </div>
-
             <!-- Modal Zonas -->
-          <div class="modal" id="modal_zones">
-            <div class="modal-dialog">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h5 class="modal-title">Agregar Zona</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal" id="modal_zones">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Agregar Zona</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <select id="select_zone" class="form-select">
+                                <option value="" selected>Seleccione una opción</option>
+                                {% for zone in zones %}
+                                    <option value="{{ zone.id }}"
+                                            data-description="{{ zone.description|escapejs }}">{{ zone.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-success"
+                                    onclick="add_zone()"
+                                    data-bs-dismiss="modal">Agregar</button>
+                            <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="modal-body">
-                  <select id="select_zone" class="form-select">
-                    <option value="" selected>Seleccione una opción</option>
-                    {% for zone in zones %}
-                      <option value="{{ zone.id }}" data-description="{{ zone.description|escapejs }}">{{ zone.name }}</option>
-                    {% endfor %}
-                  </select>
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-success" onclick="add_zone()" data-bs-dismiss="modal">Agregar</button>
-                  <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancelar</button>
-                </div>
-              </div>
             </div>
-    </div>
-
         </div>
     </div>
-
-
     <script>
       // Filtrar por nombre o RUT
       function filterPersons() {
@@ -308,7 +289,7 @@
         const opt = select.options[select.selectedIndex];
         const tr = document.createElement('tr');
         tr.id = `row_zone_${id}`;
-        tr.innerHTML = `<td>${opt.text}</td><td>${opt.dataset.description}</td><td class="text-center"><input type="checkbox" class="zone-checkbox" value="${id}"/></td>`;
+        tr.innerHTML = `<td>${opt.text}</td><td>${opt.dataset.description}</td><td class="text-center"><input type="checkbox" class="zone-checkbox" value="${id}" /></td>`;
         document.getElementById('tbody_zone').appendChild(tr);
         const hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = 'zones'; hidden.value = id; hidden.id = `hidden_zone_${id}`;
         document.getElementById('hiddenform').appendChild(hidden);

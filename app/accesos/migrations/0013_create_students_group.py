@@ -1,4 +1,4 @@
-from django.db import migrations, models
+from django.db import migrations
 
 
 def create_estudiantes_regulares_group(apps, schema_editor):

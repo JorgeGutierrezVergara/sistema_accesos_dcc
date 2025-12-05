@@ -1,8 +1,15 @@
 {% load static %}
-<header class="pt-1 bg-dark mb-0 text-white" style="position: fixed; top: 0; width: 100%; z-index: 1030;">    <div class="container-xxl">
+<header class="pt-1 bg-dark mb-0 text-white"
+        style="position: fixed;
+               top: 0;
+               width: 100%;
+               z-index: 1030">
+    <div class="container-xxl">
         <div class="d-flex flex-wrap align-items-center justify-content-between">
             <div class="header d-flex flex-row align-items-center">
-            <button id="toggle-sidebar" class="btn btn-outline-light btn-sm ms-3" onclick="toggleSidebar()">Menu</button>
+                <button id="toggle-sidebar"
+                        class="btn btn-outline-light btn-sm ms-3"
+                        onclick="toggleSidebar()">Menu</button>
                 <div class="modulo ms-3">Control de Accesos</div>
             </div>
             {% if user.is_authenticated %}
@@ -21,8 +28,7 @@
                             <i class="text-bg-secondary h3 rounded bi bi-person-fill"></i>
                         {% endif %}
                     </a>
-                    <ul class="dropdown-menu text-small"
-                        aria-labelledby="dropdownUser1">
+                    <ul class="dropdown-menu text-small" aria-labelledby="dropdownUser1">
                         <li>
                             <a class="dropdown-item" href="{% url 'sso:logout' %}"><i class="bi bi-door-closed pe-1"></i>Salir</a>
                         </li>

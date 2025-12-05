@@ -1,78 +1,58 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid">
-  <div class="mx-5 my-4">
-    <h1>Crear Solicitud</h1>
-    <fieldset class="border p-5">
-      <form method="post">
-        {% csrf_token %}
 
-        <!-- Errores generales -->
-        {% if form.non_field_errors %}
-          <div class="alert alert-danger">
-            {{ form.non_field_errors }}
-          </div>
-        {% endif %}
-
-        <div class="col-6">
-          <!-- Nombre -->
-          <div class="my-3">
-            {{ form.person_name.label_tag }}
-            {{ form.person_name }}
-            {% if form.person_name.errors %}
-              <div class="text-danger">{{ form.person_name.errors.0 }}</div>
-            {% endif %}
-          </div>
-
-          <!-- RUT -->
-          <div class="my-3">
-            {{ form.rut.label_tag }}
-            {{ form.rut }}
-            {% if form.rut.errors %}
-              <div class="text-danger">{{ form.rut.errors.0 }}</div>
-            {% endif %}
-          </div>
-
-          <!-- Email -->
-          <div class="my-3">
-            {{ form.email.label_tag }}
-            {{ form.email }}
-            {% if form.email.errors %}
-              <div class="text-danger">{{ form.email.errors.0 }}</div>
-            {% endif %}
-          </div>
-
-          <!-- RFID Code -->
-          <div class="my-3">
-            {{ form.rfid_code.label_tag }}
-            {{ form.rfid_code }}
-            {% if form.rfid_code.errors %}
-              <div class="text-danger">{{ form.rfid_code.errors.0 }}</div>
-            {% endif %}
-          </div>
-
-          <!-- Motivo -->
-          <div class="my-3">
-            {{ form.visit_reason.label_tag }}
-            {{ form.visit_reason }}
-            {% if form.visit_reason.errors %}
-              <div class="text-danger">{{ form.visit_reason.errors.0 }}</div>
-            {% endif %}
-          </div>
-
-          <!-- Botón de envío -->
-          <div class="btn-group mt-4">
-            <button type="submit" class="btn btn-success">Enviar Solicitud</button>
-            <div class="mx-3">
-              <button type="button"
-                      class="btn btn-danger"
-                      onclick="window.location.href='{% url 'accesos:admin_access' %}'">Descartar</button>
-            </div>
-          </div>
+    <div class="container-fluid">
+        <div class="mx-5 my-4">
+            <h1>Crear Solicitud</h1>
+            <fieldset class="border p-5">
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- Errores generales -->
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="col-6">
+                        <!-- Nombre -->
+                        <div class="my-3">
+                            {{ form.person_name.label_tag }}
+                            {{ form.person_name }}
+                            {% if form.person_name.errors %}<div class="text-danger">{{ form.person_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <!-- RUT -->
+                        <div class="my-3">
+                            {{ form.rut.label_tag }}
+                            {{ form.rut }}
+                            {% if form.rut.errors %}<div class="text-danger">{{ form.rut.errors.0 }}</div>{% endif %}
+                        </div>
+                        <!-- Email -->
+                        <div class="my-3">
+                            {{ form.email.label_tag }}
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <!-- RFID Code -->
+                        <div class="my-3">
+                            {{ form.rfid_code.label_tag }}
+                            {{ form.rfid_code }}
+                            {% if form.rfid_code.errors %}<div class="text-danger">{{ form.rfid_code.errors.0 }}</div>{% endif %}
+                        </div>
+                        <!-- Motivo -->
+                        <div class="my-3">
+                            {{ form.visit_reason.label_tag }}
+                            {{ form.visit_reason }}
+                            {% if form.visit_reason.errors %}<div class="text-danger">{{ form.visit_reason.errors.0 }}</div>{% endif %}
+                        </div>
+                        <!-- Botón de envío -->
+                        <div class="btn-group mt-4">
+                            <button type="submit" class="btn btn-success">Enviar Solicitud</button>
+                            <div class="mx-3">
+                                <button type="button"
+                                        class="btn btn-danger"
+                                        onclick="window.location.href='{% url 'accesos:admin_access' %}'">Descartar</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </fieldset>
         </div>
-      </form>
-    </fieldset>
-  </div>
-</div>
+    </div>
 {% endblock %}

@@ -1,9 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from accesos.functions import get_mufasa_data
-from accesos.models import Parametro, Programa, Student
-
-# from accesos.models import Programa  # Descomenta si quieres guardar los programas
+from accesos.models import Programa
 
 
 class Command(BaseCommand):

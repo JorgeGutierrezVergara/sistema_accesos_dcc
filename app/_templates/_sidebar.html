@@ -1,12 +1,25 @@
 {% if user.is_staff or user.is_superuser %}
-<nav id="sidebarMenu" class="sidebar-industria flex-column p-3 bg-dark text-white mt-0" style="min-width: 180px; max-width: 180px; height: 100vh; margin-top: 0; position: fixed;">
-    <h4 class="mb-4" style="font-size: 1.1rem;">Menú</h4>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:home' %}">Home</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:admin_person' %}">Administrar Personas</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:admin_group' %}">Administrar Grupos</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:admin_zone' %}">Administrar Zonas</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:admin_access' %}">Administrar Accesos</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:create_request' %}">Solicitud de Visita</a>
-    <a class="btn mb-2 w-100 text-start px-2 py-1 text-white" href="{% url 'accesos:list_requests' %}">Administrar Solicitudes</a>
-</nav>
+    <nav id="sidebarMenu"
+         class="sidebar-industria flex-column p-3 bg-dark text-white mt-0"
+         style="min-width: 180px;
+                max-width: 180px;
+                height: 100vh;
+                margin-top: 0;
+                position: fixed">
+        <h4 class="mb-4" style="font-size: 1.1rem;">Menú</h4>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:home' %}">Home</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:admin_person' %}">Administrar Personas</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:admin_group' %}">Administrar Grupos</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:admin_zone' %}">Administrar Zonas</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:admin_access' %}">Administrar Accesos</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:create_request' %}">Solicitud de Visita</a>
+        <a class="btn mb-2 w-100 text-start px-2 py-1 text-white"
+           href="{% url 'accesos:list_requests' %}">Administrar Solicitudes</a>
+    </nav>
 {% endif %}

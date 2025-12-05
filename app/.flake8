@@ -4,4 +4,4 @@ exclude =
     __pycache__,
     core/settings/*,
     sso/,
-ignore = E501,W503
+ignore = E501,W503, E203

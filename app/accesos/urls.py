@@ -1,8 +1,8 @@
 # accesos/urls.py
 from django.urls import path
 
-from . import views, api_views
-from .views import IndexView, ZoneCreateView
+from . import api_views, views
+from .views import ZoneCreateView
 
 app_name = "accesos"
 
@@ -14,7 +14,7 @@ urlpatterns = [
     path("persons", views.admin_person, name="admin_person"),
     path("persons/<int:id>", views.edit_person, name="edit_person"),
     path("persons/add", views.create_person, name="create_person"),
-    # grupos 
+    # grupos
     path("groups", views.admin_group, name="admin_group"),
     path("groups/<int:id>", views.edit_group, name="edit_group"),
     path("groups/add", views.create_group, name="create_group"),
@@ -31,20 +31,15 @@ urlpatterns = [
     path("requests/", views.list_requests, name="list_requests"),
     path("requests/<int:request_id>/accept/", views.accept_request, name="accept_request"),
     path("requests/<int:request_id>/reject/", views.reject_request, name="reject_request"),
-
     # REVISAR
     path("check_access/", views.check_access, name="check_access"),
-
     # nuevo (api)
     # Endpoint principal de verificación de acceso
     path("api/check-access", api_views.check_access, name="api_check_access"),
-    
     # Consultar permisos de una persona
     path("api/person/<str:rut>/permissions", api_views.get_person_permissions, name="api_person_permissions"),
-    
     # Historial de logs de acceso
     path("api/access-logs", api_views.get_access_logs, name="api_access_logs"),
-    
     # Estadísticas de accesos
     path("api/access-stats", api_views.get_access_stats, name="api_access_stats"),
 ]
